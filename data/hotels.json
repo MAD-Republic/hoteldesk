@@ -16,11 +16,19 @@
     "sources": [
       "https://nominatim.openstreetmap.org/",
       "https://www.wikidata.org/wiki/Q3079995",
-      "https://www.fourseasons.com/caironp"
+      "https://www.fourseasons.com/caironp",
+      "https://www.fourseasons.com/caironp (blocked)",
+      "https://www.fourseasons.com/contact (blocked)",
+      "https://www.fourseasons.com/contact-us (blocked)",
+      "بحث عام: \"Four Seasons Hotel Cairo at Nile Plaza\" Cairo email contact",
+      "بحث عام: \"Four Seasons Hotel Cairo at Nile Plaza\" site:facebook.com",
+      "بحث عام: \"Four Seasons Hotel Cairo at Nile Plaza\" site:instagram.com",
+      "https://www.paywithfour.com/",
+      "https://en.wikipedia.org/wiki/4"
     ],
-    "status": "stale",
-    "note": "الموقع رفض الوصول (403) ومفيش إيميل منشور",
-    "checked_at": "",
+    "status": "no_email",
+    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — الإيميلات القديمة لسه معروضة، محتاجة تأكيد — اتشال إيميل مش تابع للفندق",
+    "checked_at": "2026-12-22",
     "last_attempt_at": "2026-12-22",
     "aliases": [
       "فور سيزونز",
@@ -45,17 +53,28 @@
     "sources": [
       "https://nominatim.openstreetmap.org/",
       "https://www.hilton.com/en/hotels/caizrhi-hilton-cairo-zamalek-residences",
-      "https://r.jina.ai/https://www.hilton.com/en/hotels/caizrhi-hilton-cairo-zamalek-residences"
+      "https://r.jina.ai/https://www.hilton.com/en/hotels/caizrhi-hilton-cairo-zamalek-residences",
+      "https://r.jina.ai/https://www.hilton.com/contact",
+      "https://r.jina.ai/https://www.hilton.com/contact-us",
+      "بحث عام: \"Hilton Cairo Zamalek Residences\" Zamalek email contact",
+      "بحث عام: \"Hilton Cairo Zamalek Residences\" site:facebook.com",
+      "بحث عام: \"Hilton Cairo Zamalek Residences\" site:instagram.com"
     ],
-    "status": "stale",
-    "note": "الموقع رفض الوصول (403) ومفيش إيميل منشور",
-    "checked_at": "",
+    "status": "no_email",
+    "note": "اتفحصت 3 صفحة على الموقع ومفيش إيميل منشور",
+    "checked_at": "2026-12-22",
     "last_attempt_at": "2026-12-22",
     "aliases": [
       "هيلتون",
       "هيلتون الزمالك",
       "Hilton"
-    ]
+    ],
+    "pages_checked": [
+      "https://www.hilton.com/en/hotels/caizrhi-hilton-cairo-zamalek-residences",
+      "https://www.hilton.com/contact",
+      "https://www.hilton.com/contact-us"
+    ],
+    "contact_url": "https://www.hilton.com/contact"
   },
   {
     "id": "intercontinental-cairo-semiramis-an-ihg-hotel-cairo",
@@ -78,16 +97,26 @@
         "on_site_domain": true,
         "confidence": "high",
         "source": "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail",
-        "how": "text"
+        "found_on": "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail",
+        "how": "text",
+        "source_type": "hotel-site"
       }
     ],
     "sources": [
       "https://nominatim.openstreetmap.org/",
       "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail",
-      "https://r.jina.ai/https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail"
+      "https://r.jina.ai/https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail",
+      "https://r.jina.ai/https://www.ihg.com/contact",
+      "https://r.jina.ai/https://www.ihg.com/contact-us",
+      "بحث عام: \"InterContinental Cairo Semiramis, an IHG Hotel\" Cairo email contact",
+      "بحث عام: \"InterContinental Cairo Semiramis, an IHG Hotel\" site:facebook.com",
+      "بحث عام: \"InterContinental Cairo Semiramis, an IHG Hotel\" site:instagram.com",
+      "https://www.intercontinental.com/hotels/gb/en/reservation?/ (403)",
+      "https://www.ihgplc.com/en/our-brands/intercontinental",
+      "https://www.intercontinental.com/hotels/gb/en/los-angeles/laxhc/hoteldetail?fromRedirect=true&qSrt=sBR (403)"
     ],
     "status": "ok",
-    "note": "",
+    "note": "اتفحصت 3 صفحة على الموقع",
     "checked_at": "2026-12-22",
     "last_attempt_at": "2026-12-22",
     "phone_alt": "18884246835",
@@ -96,7 +125,13 @@
       "انتركونتيننتال",
       "سيميراميس",
       "InterContinental"
-    ]
+    ],
+    "pages_checked": [
+      "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail",
+      "https://www.ihg.com/contact",
+      "https://www.ihg.com/contact-us"
+    ],
+    "contact_url": "https://www.ihg.com/contact"
   },
   {
     "id": "kempinski-nile-hotel-garden-city-cairo-cairo",
@@ -119,7 +154,9 @@
         "on_site_domain": true,
         "confidence": "high",
         "source": "https://www.kempinski.com/en/nile-hotel",
-        "how": "text"
+        "found_on": "https://www.kempinski.com/en/nile-hotel",
+        "how": "jsonld",
+        "source_type": "hotel-site"
       },
       {
         "address": "reservations.cairo@kempinski.com",
@@ -128,7 +165,42 @@
         "on_site_domain": true,
         "confidence": "high",
         "source": "https://www.kempinski.com/en/nile-hotel",
-        "how": "text"
+        "found_on": "https://www.kempinski.com/en/nile-hotel",
+        "how": "text",
+        "source_type": "hotel-site"
+      },
+      {
+        "address": "reservations.corporate@kempinski.com",
+        "dept": "reservations",
+        "dept_ar": "حجوزات",
+        "on_site_domain": true,
+        "confidence": "high",
+        "source": "https://www.kempinski.com/en/nile-hotel",
+        "found_on": "https://www.kempinski.com/en/nile-hotel",
+        "how": "text",
+        "source_type": "hotel-site"
+      },
+      {
+        "address": "info.development@kempinski.com",
+        "dept": "info",
+        "dept_ar": "عام",
+        "on_site_domain": true,
+        "confidence": "high",
+        "source": "https://www.kempinski.com/en/nile-hotel",
+        "found_on": "https://www.kempinski.com/en/nile-hotel",
+        "how": "text",
+        "source_type": "hotel-site"
+      },
+      {
+        "address": "info.residences@kempinski.com",
+        "dept": "info",
+        "dept_ar": "عام",
+        "on_site_domain": true,
+        "confidence": "high",
+        "source": "https://www.kempinski.com/en/nile-hotel",
+        "found_on": "https://www.kempinski.com/en/nile-hotel",
+        "how": "text",
+        "source_type": "hotel-site"
       },
       {
         "address": "meetings.cairo@kempinski.com",
@@ -137,7 +209,9 @@
         "on_site_domain": true,
         "confidence": "high",
         "source": "https://www.kempinski.com/en/nile-hotel",
-        "how": "text"
+        "found_on": "https://www.kempinski.com/en/nile-hotel",
+        "how": "text",
+        "source_type": "hotel-site"
       },
       {
         "address": "restaurant.cairo@kempinski.com",
@@ -146,7 +220,31 @@
         "on_site_domain": true,
         "confidence": "high",
         "source": "https://www.kempinski.com/en/nile-hotel",
-        "how": "text"
+        "found_on": "https://www.kempinski.com/en/nile-hotel",
+        "how": "text",
+        "source_type": "hotel-site"
+      },
+      {
+        "address": "data.privacy@kempinski.com",
+        "dept": "other",
+        "dept_ar": "أخرى",
+        "on_site_domain": true,
+        "confidence": "high",
+        "source": "https://www.kempinski.com/en/privacy-policy",
+        "found_on": "https://www.kempinski.com/en/privacy-policy",
+        "how": "text",
+        "source_type": "hotel-site"
+      },
+      {
+        "address": "pr.corporate@kempinski.com",
+        "dept": "marketing",
+        "dept_ar": "تسويق",
+        "on_site_domain": true,
+        "confidence": "high",
+        "source": "https://www.kempinski.com/en/nile-hotel",
+        "found_on": "https://www.kempinski.com/en/nile-hotel",
+        "how": "text",
+        "source_type": "hotel-site"
       }
     ],
     "sources": [
@@ -154,17 +252,40 @@
       "https://www.wikidata.org/wiki/Q63384061",
       "https://www.kempinski.com/en/nile-hotel",
       "https://www.kempinski.com/en/about-us",
-      "https://www.kempinski.com/en/contact-us"
+      "https://www.kempinski.com/en/contact-us",
+      "https://www.kempinski.com/en/nile-hotel/meetings-events",
+      "https://www.kempinski.com/en/legal",
+      "https://www.kempinski.com/en/privacy-policy",
+      "https://www.kempinski.com/en/imprint",
+      "https://www.kempinski.com/en/",
+      "https://www.kempinski.com/en/nymphenburg/legal-notice",
+      "بحث عام: \"Kempinski Nile Hotel Garden City Cairo\" Cairo email contact",
+      "https://en.wikipedia.org/wiki/Kempinski",
+      "https://de.wikipedia.org/wiki/Kempinski",
+      "بحث عام: \"Kempinski Nile Hotel Garden City Cairo\" site:facebook.com",
+      "بحث عام: \"Kempinski Nile Hotel Garden City Cairo\" site:instagram.com"
     ],
     "status": "ok",
-    "note": "اتجاهل 6 إيميل على نفس الموقع بتاع فنادق/إدارات تانية (مش للفندق ده)",
+    "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 1 إيميل مش تابع للفندق ده",
     "checked_at": "2026-12-22",
     "last_attempt_at": "2026-12-22",
     "aliases": [
       "كمبينسكي",
       "كمبينسكي النيل",
       "Kempinski"
-    ]
+    ],
+    "pages_checked": [
+      "https://www.kempinski.com/en/nile-hotel",
+      "https://www.kempinski.com/en/nile-hotel/meetings-events",
+      "https://www.kempinski.com/en/about-us",
+      "https://www.kempinski.com/en/contact-us",
+      "https://www.kempinski.com/en/nymphenburg/legal-notice",
+      "https://www.kempinski.com/en/privacy-policy",
+      "https://www.kempinski.com/en/imprint",
+      "https://www.kempinski.com/en/",
+      "https://www.kempinski.com/en/contact-us"
+    ],
+    "contact_url": "https://www.kempinski.com/en/contact-us"
   },
   {
     "id": "pyramids-view-inn-giza",
@@ -237,7 +358,7 @@
       "https://all.accor.com/contact"
     ],
     "status": "ok",
-    "note": "",
+    "note": "إيميل منشور على صفحة الفندق بكود الفندق (h5307) — مش مؤكد إنه مقروء من حد",
     "checked_at": "2026-12-22",
     "last_attempt_at": "2026-12-22",
     "aliases": [

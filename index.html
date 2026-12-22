@@ -112,6 +112,26 @@
     </div>
   </header>
 
+  <div class="card" id="voucherCard" style="margin:10px 0 4px">
+    <div class="row" style="justify-content:space-between;align-items:center;gap:10px">
+      <div>
+        <div class="sech" style="margin:0">فاوتشر الحجز</div>
+        <div class="small muted">الصق نص التأكيد → نستخرج اسم الفندق والتليفون والإيميل ورقم الحجز والمورد والتواريخ.</div>
+      </div>
+      <button class="btn ghost small" id="vToggle">فتح</button>
+    </div>
+    <div id="vBody" hidden style="margin-top:10px">
+      <textarea id="vtext" rows="8" dir="auto" placeholder="الصق نص الفاوتشر هنا…"
+        style="width:100%;box-sizing:border-box;background:var(--card2);border:1px solid var(--line);
+               border-radius:12px;padding:10px;color:var(--txt);font-family:inherit;font-size:14px;line-height:1.6"></textarea>
+      <div class="row" style="margin-top:8px;gap:8px">
+        <button class="btn primary small" id="vParse">استخرج البيانات</button>
+        <button class="btn ghost small" id="vClear">مسح</button>
+      </div>
+      <div id="vout"></div>
+    </div>
+  </div>
+
   <div class="searchbox">
     <div class="field">
       <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -200,6 +220,28 @@ function addToQueue(name, city){
   q.push({name, city: city||"", added_at: today()});
   try{ localStorage.setItem(LS_QUEUE, JSON.stringify(q)); }catch(e){}
   return true;
+}
+
+/* ---------- إيميلات الموظف (إدخال يدوي) ---------- */
+const LS_MANUAL = "hoteldesk.manual.v1";
+function manualMap(){
+  try{ return JSON.parse(localStorage.getItem(LS_MANUAL) || "{}"); }catch(e){ return {}; }
+}
+function manualFor(id){ return manualMap()[id] || []; }
+function addManualEmail(id, addr){
+  const m = manualMap();
+  const list = m[id] || [];
+  if(list.some(x => String(x.address).toLowerCase() === addr.toLowerCase())) return false;
+  list.push({address: addr, dept_ar: "إدخال يدوي", source: "إدخال يدوي",
+             confidence: "manual", added_at: today()});
+  m[id] = list;
+  try{ localStorage.setItem(LS_MANUAL, JSON.stringify(m)); }catch(e){}
+  return true;
+}
+function emailsOf(r){
+  const base = r.emails || [];
+  const extra = manualFor(r.id).filter(m => !base.some(b => String(b.address).toLowerCase() === String(m.address).toLowerCase()));
+  return base.concat(extra);
 }
 
 /* ---------- تحميل قاعدة البيانات ---------- */
@@ -297,15 +339,37 @@ const STATUS = {
 };
 
 function emailRow(e){
-  const low = e.confidence !== "high";
+  const manual = e.confidence === "manual" || e.source === "إدخال يدوي" || e.source === "فاوتشر حجز";
+  const stype = e.source_type || (e.source === "فاوتشر حجز" ? "voucher" : "hotel-site");
+  const typeLabel = stype === "voucher" ? "فاوتشر حجز"
+    : stype === "search-snippet" ? "نتيجة بحث"
+    : stype === "search-page" ? "صفحة من البحث"
+    : stype === "facebook-snippet" ? "سوشيال (في نتيجة بحث)"
+    : stype === "instagram-snippet" ? "سوشيال (في نتيجة بحث)"
+    : "موقع الفندق";
+  const low = !manual && e.confidence !== "high";
   const src = e.source || "";
-  const host = (()=>{ try{ return new URL(src).hostname.replace(/^www\./,""); }catch(_){ return src; } })();
+  let srcHtml;
+  if(manual){
+    const lab = (e.source === "فاوتشر حجز") ? "فاوتشر حجز" : "إدخال يدوي";
+    srcHtml = `${lab}${e.added_at? " · "+fmtDate(e.added_at):""}`;
+  } else if(src){
+    let label = src;
+    try{
+      const x = new URL(src);
+      label = x.hostname.replace(/^www\./,"") + (x.pathname && x.pathname !== "/" ? x.pathname : "");
+    }catch(_){}
+    if(label.length > 52) label = label.slice(0,52) + "…";
+    srcHtml = `${typeLabel}: <a href="${esc(src)}" target="_blank" rel="noopener" title="${esc(src)}">${esc(label)}</a>`;
+  } else {
+    srcHtml = typeLabel;
+  }
   return `<div class="em">
     <div class="body">
       <div class="addr mono" style="background:none;border:0;padding:0">${esc(e.address)}</div>
       <div class="meta">
         <span class="dept ${low?"low":""}">${esc(e.dept_ar||"أخرى")}${low?" · مش مؤكد":""}</span>
-        <span class="src">${src? `المصدر: <a href="${esc(src)}" target="_blank" rel="noopener">${esc(host)}</a>` : "المصدر: موقع الفندق"}</span>
+        <span class="src ltr" style="direction:ltr;text-align:left">${srcHtml}</span>
       </div>
     </div>
     <button class="copy" data-copy="${esc(e.address)}">نسخ</button>
@@ -314,7 +378,7 @@ function emailRow(e){
 
 function card(r){
   const st = STATUS[r.status] || {cls:"warn", label:r.status||"—"};
-  const emails = r.emails || [];
+  const emails = emailsOf(r);
   const phone = r.phone || "";
   const alt = r.phone_alt || "";
   const site = r.website || "";
@@ -338,10 +402,23 @@ function card(r){
       if(label.length > 44) label = label.slice(0,44) + "…";
       return `<a class="ltr" href="${esc(u)}" target="_blank" rel="noopener">${esc(label)}</a>`;
     }).join("<br>");
+    const pagesChecked = (r.pages_checked && r.pages_checked.length)
+      ? r.pages_checked
+      : (r.sources || []).filter(u => !u.includes("nominatim.openstreetmap.org") && !u.includes("wikidata.org"));
+    const pagesHtml = pagesChecked.length
+      ? `<div class="small muted" style="margin-top:6px">الصفحات اللي اتفحصت (${pagesChecked.length}):</div>
+         <div class="small ltr" style="direction:ltr;text-align:left">${pagesChecked.slice(0,8).map(u=>{
+            let lab=u; try{ const x=new URL(u); lab=x.hostname.replace(/^www\./,"")+(x.pathname||""); }catch(_){}
+            return `<div><a href="${esc(u)}" target="_blank" rel="noopener">${esc(lab.length>64? lab.slice(0,64)+"…" : lab)}</a></div>`;
+         }).join("")}</div>`
+      : "";
     emailsHtml = `<div class="empty">
         <div class="big">ملقيتش إيميل منشور</div>
         <div class="small muted" style="margin-top:4px">${esc(r.note || "الموقع اتفتح ومفيش إيميل عليه")}</div>
-        ${tried? `<div class="small muted" style="margin-top:6px">المصادر اللي اتفحصت: ${tried}</div>`:""}
+        ${phone? `<div class="small" style="margin-top:6px">التليفون: <a class="ltr mono" href="tel:${esc(phone)}" style="color:var(--txt)">${esc(phone)}</a></div>`:""}
+        ${site? `<div class="small" style="margin-top:4px">صفحة الفندق: <a class="ltr" href="${esc(site)}" target="_blank" rel="noopener">${esc(site.replace(/^https?:\/\//,"").slice(0,60))}</a></div>`:""}
+        ${r.contact_url? `<div class="small" style="margin-top:4px">صفحة التواصل/الفورم: <a class="ltr" href="${esc(r.contact_url)}" target="_blank" rel="noopener">${esc(r.contact_url.replace(/^https?:\/\//,"").slice(0,60))}</a></div>`:""}
+        ${pagesHtml}
       </div>`;
   }
 
@@ -371,6 +448,14 @@ function card(r){
       ${emailsHtml}
     </div>
     ${r.osm_url? `<div class="row small" style="margin-top:8px"><a href="${esc(r.osm_url)}" target="_blank" rel="noopener">على الخريطة</a></div>`:""}
+    <div class="sec">
+      <div class="sech">عندك إيميل للفندق؟</div>
+      <div class="field" style="padding:8px 10px">
+        <input id="man-${esc(r.id)}" type="email" inputmode="email" dir="ltr" autocomplete="off" placeholder="name@hotel.com">
+        <button class="btn primary small" data-addemail="${esc(r.id)}">حفظ</button>
+      </div>
+      <div class="small muted" style="margin-top:4px">بيتسجل بمصدر «إدخال يدوي» وتاريخ النهاردة، على الجهاز ده بس — ومش بيتبعت لحد.</div>
+    </div>
   </div>`;
 }
 
@@ -590,6 +675,238 @@ function wire(){
   });
 }
 
+
+/* ---------- استخراج بيانات الفاوتشر ---------- */
+const V_FIELDS = [
+  ["hotel_name", "اسم الفندق"],
+  ["hotel_phone", "تليفون الفندق"],
+  ["hotel_email", "إيميل الفندق"],
+  ["booking_ref", "رقم الحجز"],
+  ["supplier", "المورد"],
+  ["checkin", "تاريخ الوصول"],
+  ["checkout", "تاريخ المغادرة"],
+];
+const V_SUPPLIERS = ["hotelbeds","webbeds","web beds","travco","tbo","sunhotels","ratehawk","restel",
+  "smyrooms","bonotel","hoteldo","travelgate","w2m","jumbo","expedia","agoda","booking.com","gta",
+  "miki travel","kuoni","etraveli","hotusa","derbysoft","dhisco","ht platform","connecto","sabre"];
+const MONTHS = {jan:1,january:1,feb:2,february:2,mar:3,march:3,apr:4,april:4,may:5,jun:6,june:6,
+  jul:7,july:7,aug:8,august:8,sep:9,sept:9,september:9,oct:10,october:10,nov:11,november:11,dec:12,december:12};
+
+function vDate(y, m, d){
+  if(!y || !m || !d) return "";
+  if(y < 100) y += 2000;
+  if(m < 1 || m > 12 || d < 1 || d > 31) return "";
+  return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+
+function vFindDates(flat){
+  const hits = [];
+  const push = (idx, iso) => { if(iso && !hits.some(h=>h.iso===iso)) hits.push({idx, iso}); };
+  let m;
+  const reISO = /\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g;
+  while((m = reISO.exec(flat))) push(m.index, vDate(+m[1], +m[2], +m[3]));
+  const reNum = /\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/g;
+  while((m = reNum.exec(flat))) push(m.index, vDate(+m[3], +m[2], +m[1]));   // يوم/شهر/سنة
+  const reTxt = /\b(\d{1,2})[\s\-]([A-Za-z]{3,9})[\s\-,.]+(\d{2,4})\b/g;
+  while((m = reTxt.exec(flat))){
+    const mon = MONTHS[m[2].toLowerCase()];
+    if(mon) push(m.index, vDate(+m[3], mon, +m[1]));
+  }
+  const reTxt2 = /\b([A-Za-z]{3,9})[\s\-](\d{1,2})[\s\-,.]+(\d{2,4})\b/g;   // Dec 12, 2026
+  while((m = reTxt2.exec(flat))){
+    const mon = MONTHS[m[1].toLowerCase()];
+    if(mon) push(m.index, vDate(+m[3], mon, +m[2]));
+  }
+  return hits.sort((a,b)=>a.idx-b.idx).map(h=>h.iso);
+}
+
+function vNormPhone(raw){
+  let p = String(raw || "").replace(/[^\d+]/g, "");
+  if(p.startsWith("00")) p = "+" + p.slice(2);
+  const digits = p.replace(/\D/g, "");
+  if(digits.length < 8 || digits.length > 15) return "";
+  return p;
+}
+
+function vFieldAfter(flat, labels){
+  for(const lab of labels){
+    const re = new RegExp(String.raw`(?:^|\n)[ \t\-•*]*` + lab + String.raw`[ \t]*[:\-–]?[ \t]*([^\n]{2,90})`, "i");
+    const m = flat.match(re);
+    if(m){
+      const v = m[1].trim().replace(/^[:\-–\s]+/, "").replace(/[\s|·]+$/, "");
+      if(v) return v;
+    }
+  }
+  return "";
+}
+
+function parseVoucher(raw){
+  const text = String(raw || "").replace(/\r/g, "").replace(/\u00a0/g, " ");
+  const flat = text.replace(/[ \t]+/g, " ");
+  const out = {};
+  V_FIELDS.forEach(([k]) => out[k] = "");
+
+  /* إيميل: أول إيميل في النص (لو فيه كذا واحد بناخد الأول ونقول الباقي) */
+  const emails = [...new Set((flat.match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g) || [])
+    .map(e => e.toLowerCase().replace(/[.,;]$/, "")))];
+  if(emails.length) out.hotel_email = emails[0];
+  out._emails_all = emails;
+
+  /* تليفون: الأول اللي جنبه ليبل، وإلا أول رقم معقول مش تاريخ ومش رقم حجز */
+  const phoneLabels = ["hotel\\s*(?:tel|telephone|phone)", "telephone", "tel", "phone", "هاتف", "تليفون", "تليفون الفندق"];
+  let phone = "";
+  for(const lab of phoneLabels){
+    const re = new RegExp(lab + String.raw`\s*(?:no\.?|number|:)?\s*([+()0-9][0-9 ()\-\.]{6,22}\d)`, "i");
+    const m = flat.match(re);
+    if(m){ phone = vNormPhone(m[1]); if(phone) break; }
+  }
+  if(!phone){
+    const cand = flat.match(/(?:\+|00)?\d[\d ()\-\.]{6,18}\d/g) || [];
+    for(const c of cand){
+      const p = vNormPhone(c);
+      if(!p) continue;
+      if(/^\d{4}-\d{2}-\d{2}$/.test(c.trim())) continue;      // تاريخ
+      if(/^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}$/.test(c.trim())) continue;
+      phone = p; break;
+    }
+  }
+  out.hotel_phone = phone;
+
+  /* رقم الحجز */
+  const refLabels = ["booking\\s*(?:reference|ref\\.?|no\\.?|number|#)", "confirmation\\s*(?:no\\.?|number|#)",
+                     "reservation\\s*(?:no\\.?|number|#)", "voucher\\s*(?:no\\.?|number|#)",
+                     "reference\\s*(?:no\\.?|number|#)?", "رقم الحجز", "رقم التأكيد"];
+  const REF_STOP = /^(VOUCHER|RESERVATION|BOOKING|REFERENCE|NUMBER|HOTEL|CONFIRMATION|NO|REF)$/;
+  for(const lab of refLabels){
+    const re = new RegExp(String.raw`(?:^|\n)[ \t\-•*]*` + lab + String.raw`[ \t]*[:\-#]?[ \t]*([A-Za-z0-9\-]{4,24})`, "i");
+    const m = flat.match(re);
+    if(m){
+      const cand = m[1].toUpperCase().replace(/[\-]+$/, "");
+      if(/\d/.test(cand) && !REF_STOP.test(cand)){ out.booking_ref = cand; break; }
+    }
+  }
+
+  /* المورد */
+  const sup = vFieldAfter(flat, ["supplier", "provider", "wholesaler", "المورد"]);
+  const low = flat.toLowerCase();
+  let supHit = "";
+  for(const s of V_SUPPLIERS){ if(low.includes(s)){ supHit = s; break; } }
+  out.supplier = sup || (supHit ? supHit.replace(/\b\w/g, c=>c.toUpperCase()) : "");
+
+  /* اسم الفندق */
+  let name = vFieldAfter(flat, ["hotel\\s*name", "hotel", "property", "property\\s*name",
+                                "accommodation", "اسم الفندق", "الفندق"]);
+  if(name){
+    name = name.replace(/\s*[\|·].*$/, "").replace(/\s{2,}/g, " ").trim();
+    if(name.length > 90) name = "";
+  }
+  if(!name){
+    for(const line of text.split("\n").map(l=>l.trim())){
+      if(line.length < 4 || line.length > 90) continue;
+      if(/@|\+?\d{6,}/.test(line)) continue;
+      if(/(hotel|resort|inn|suites|palace|residences|فندق|ريزيدنس|بالاس)/i.test(line)){
+        name = line.replace(/^[\-\*\s]+/, ""); break;
+      }
+    }
+  }
+  out.hotel_name = name || "";
+
+  /* التواريخ */
+  const dates = vFindDates(flat);
+  const inLab = vFieldAfter(flat, ["check\\s*-?\\s*in", "arrival", "from", "الوصول", "تاريخ الوصول"]);
+  const outLab = vFieldAfter(flat, ["check\\s*-?\\s*out", "departure", "to", "المغادرة", "تاريخ المغادرة"]);
+  const inDates = inLab ? vFindDates(inLab) : [];
+  const outDates = outLab ? vFindDates(outLab) : [];
+  out.checkin = inDates[0] || dates[0] || "";
+  out.checkout = outDates[0] || dates.filter(d => d !== out.checkin)[0] || "";
+
+  out.missing = V_FIELDS.filter(([k]) => !out[k]).map(([, label]) => label);
+  return out;
+}
+
+function vRowHtml(p){
+  const rows = V_FIELDS.map(([k, label]) => {
+    const v = p[k];
+    const cell = v ? `<span class="ltr mono" style="direction:ltr">${esc(v)}</span>` : `<span class="muted">—</span>`;
+    return `<div class="kv"><div class="k">${label}</div><div class="v">${cell}</div></div>`;
+  }).join("");
+  const missing = p.missing.length
+    ? `<div class="banner" style="margin-top:8px">الناقص في الفاوتشر: ${p.missing.map(esc).join("، ")} — سِبناه فاضي بدل ما نخمّنه.</div>`
+    : `<div class="small" style="margin-top:8px;color:var(--ok)">كل الحقول اتقرأت.</div>`;
+  const canSave = !!(p.hotel_name || p.hotel_email || p.hotel_phone);
+  return `<div class="card" style="margin-top:10px">
+    <h2 style="font-size:15px">اللي اتقرأ من الفاوتشر</h2>
+    ${rows}
+    ${missing}
+    ${canSave ? `<div class="row" style="margin-top:10px"><button class="btn primary small" id="vSave">حفظ الفندق في القاعدة</button>
+      <span class="small muted">المصدر هيتسجل «فاوتشر حجز» بتاريخ النهاردة</span></div>`
+      : `<div class="small muted" style="margin-top:10px">مفيش اسم فندق ولا إيميل ولا تليفون — مش هنحفظ حاجة.</div>`}
+  </div>`;
+}
+
+function vSlug(name){
+  return norm(name).replace(/ /g, "-").slice(0, 80) || ("voucher-" + Date.now());
+}
+
+function vSave(p){
+  loadLocal();
+  const nameKey = norm(p.hotel_name || "");
+  const existing = allRows().find(r => norm(r.name) === nameKey) || null;
+  if(existing && p.hotel_email){
+    if(addManualEmail(existing.id, p.hotel_email)){ toast("الفندق موجود — الإيميل اتضاف"); refreshView(); return; }
+    toast("الفندق موجود والإيميل متسجل أصلًا"); refreshView(); return;
+  }
+  const id = existing ? existing.id : vSlug(p.hotel_name || p.hotel_email || ("voucher-" + Date.now()));
+  if(existing){
+    toast("الفندق موجود بالفعل"); refreshView(); return;
+  }
+  const row = {
+    id, name: p.hotel_name || p.hotel_email || "فندق من فاوتشر",
+    city: "", country: "", address: "",
+    phone: p.hotel_phone || "", phone_source: p.hotel_phone ? "voucher" : "",
+    website: "",
+    emails: p.hotel_email ? [{address: p.hotel_email, dept: "other", dept_ar: "من الفاوتشر",
+                              source: "فاوتشر حجز", source_type: "voucher", confidence: "manual",
+                              added_at: today()}] : [],
+    sources: ["فاوتشر حجز"],
+    status: "new",
+    note: `من فاوتشر${p.supplier? " "+p.supplier:""}${p.booking_ref? " · حجز "+p.booking_ref:""}`,
+    checked_at: today(), last_attempt_at: today(),
+    booking: {ref: p.booking_ref || "", supplier: p.supplier || "",
+              checkin: p.checkin || "", checkout: p.checkout || ""},
+    source_type: "voucher",
+  };
+  LOCAL.push(row); saveLocal();
+  toast("اتحفظ في القاعدة ✓");
+  refreshView();
+}
+
+(function wireVoucher(){
+  const card = document.getElementById("voucherCard");
+  if(!card) return;
+  const body = document.getElementById("vBody");
+  const toggle = document.getElementById("vToggle");
+  let lastParsed = null;
+  toggle.onclick = () => {
+    body.hidden = !body.hidden;
+    toggle.textContent = body.hidden ? "فتح" : "قفل";
+    if(!body.hidden) document.getElementById("vtext").focus();
+  };
+  document.getElementById("vClear").onclick = () => {
+    document.getElementById("vtext").value = "";
+    document.getElementById("vout").innerHTML = "";
+    lastParsed = null;
+  };
+  document.getElementById("vParse").onclick = () => {
+    const raw = document.getElementById("vtext").value;
+    if(!raw.trim()){ toast("الصق نص الفاوتشر الأول"); return; }
+    lastParsed = parseVoucher(raw);
+    document.getElementById("vout").innerHTML = vRowHtml(lastParsed);
+    const btn = document.getElementById("vSave");
+    if(btn) btn.onclick = () => vSave(lastParsed);
+  };
+})();
+
 /* ---------- تشغيل ---------- */
 const input = document.getElementById("q");
 input.addEventListener("input", ()=>{
@@ -602,6 +919,23 @@ input.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); 
 document.getElementById("clear").onclick = ()=>{ input.value=""; renderHome(); wire(); };
 document.getElementById("exportCsv").onclick = exportCsv;
 document.getElementById("exportJson").onclick = exportJson;
+
+function refreshView(){
+  const v = (document.getElementById("q").value || "").trim();
+  if(v.length >= 2) renderResults(v); else renderHome();
+  wire();
+}
+
+document.addEventListener("click", (e)=>{
+  const b = e.target && e.target.closest ? e.target.closest("[data-addemail]") : null;
+  if(!b) return;
+  const id = b.getAttribute("data-addemail");
+  const inp = document.getElementById("man-" + id);
+  const v = ((inp && inp.value) || "").trim();
+  if(!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v)){ toast("اكتب إيميل صح"); if(inp) inp.focus(); return; }
+  if(addManualEmail(id, v)){ toast("اتحفظ ✓"); refreshView(); }
+  else toast("الإيميل ده محفوظ أصلًا");
+});
 
 loadLocal();
 loadDB().then(()=>{

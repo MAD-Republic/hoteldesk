@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>مكتب المتابعة — بيانات الفنادق (نسخة أوفلاين)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%232ee6a8%22/></svg>">
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --card2:#1d2129; --line:#2a2f3a;
+    --txt:#e9ecf1; --mut:#98a2b3; --acc:#2ee6a8; --warn:#f5b942; --bad:#ff6b6b;
+    --blue:#5aa9ff; --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt); font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
+    font-size:15px; line-height:1.55; padding-bottom:40px;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 14px}
+  header{padding:18px 0 10px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand .txt{flex:1;min-width:0;text-align:right}
+  .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(140deg,#2ee6a8,#1a8f6b);
+        display:grid;place-items:center;font-weight:800;color:#07231a;font-size:18px}
+  h1{font-size:17px;margin:0;font-weight:700}
+  .sub{font-size:12px;color:var(--mut);margin-top:1px}
+  .searchbox{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 78%,transparent);padding:10px 0 12px}
+  .field{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+         border-radius:14px;padding:11px 12px}
+  .field input{flex:1;background:none;border:0;outline:0;color:var(--txt);font-size:16px;font-family:inherit}
+  .field input::placeholder{color:#6b7484}
+  .field input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+  .icon{width:20px;height:20px;flex:0 0 20px;stroke:var(--mut);fill:none;stroke-width:1.8}
+  .btn{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:12px;
+       padding:9px 13px;font-family:inherit;font-size:13.5px;cursor:pointer;display:inline-flex;
+       align-items:center;gap:6px}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--acc);border-color:var(--acc);color:#06251b;font-weight:700}
+  .btn.ghost{background:none}
+  .btn[disabled]{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .muted{color:var(--mut)}
+  .toolbar{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+  .small{font-size:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:12px 0}
+  .card h2{font-size:16.5px;margin:0 0 2px;font-weight:700}
+  .loc{font-size:12.5px;color:var(--mut);margin-bottom:10px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+  .chip{font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+  .chip.ok{color:#0b2d22;background:var(--acc);border-color:var(--acc);font-weight:700}
+  .chip.warn{color:#2b2100;background:var(--warn);border-color:var(--warn);font-weight:700}
+  .chip.bad{color:#2b0b0b;background:var(--bad);border-color:var(--bad);font-weight:700}
+  .kv{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+  .kv:first-of-type{border-top:0}
+  .k{width:74px;flex:0 0 74px;color:var(--mut);font-size:12.5px;padding-top:2px}
+  .v{flex:1;min-width:0}
+  a{color:var(--blue);text-decoration:none;word-break:break-all}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;direction:ltr;
+        display:inline-block;word-break:break-all;text-align:left}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;text-align:left}
+  .num{unicode-bidi:isolate}
+  .sec{margin-top:12px;border-top:1px solid var(--line);padding-top:11px}
+  .sech{font-size:12.5px;color:var(--mut);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+  .emails{margin-top:2px}
+  .em{display:flex;gap:9px;align-items:flex-start;padding:10px;background:var(--card2);
+      border:1px solid var(--line);border-radius:11px;margin-bottom:7px}
+  .em .body{flex:1;min-width:0}
+  .em .addr{display:block;width:100%;font-size:12.5px;direction:ltr;text-align:left;overflow-wrap:anywhere;line-height:1.4;color:#dfe6f1}
+  .em .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:5px}
+  .em .dept{font-size:10.5px;color:var(--acc);background:rgba(46,230,168,.1);border:1px solid rgba(46,230,168,.25);
+            padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .em .dept.low{color:var(--warn);background:rgba(245,185,66,.1);border-color:rgba(245,185,66,.3)}
+  .em .src{font-size:10.5px;color:var(--mut)}
+  .copy{flex:0 0 auto;background:none;border:1px solid var(--line);color:var(--mut);border-radius:9px;
+        padding:6px 9px;font-size:11.5px;font-family:inherit;cursor:pointer}
+  .copy.done{color:var(--acc);border-color:var(--acc)}
+  .empty{background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:6px}
+  .empty .big{color:var(--bad);font-weight:700}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card);
+        border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
+  .item > div{flex:1;min-width:0}
+  .item .n{font-size:14px;text-align:right;overflow:hidden;text-overflow:ellipsis}
+  .item .c{font-size:11.5px;color:var(--mut)}
+  .badge{font-size:10.5px;color:var(--mut);border:1px solid var(--line);padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .note{font-size:12px;color:var(--warn);margin-top:8px}
+  .foot{margin-top:22px;font-size:11.5px;color:#6b7484;text-align:center;line-height:1.7}
+  .banner{background:rgba(245,185,66,.12);border:1px solid rgba(245,185,66,.35);color:#f5d99a;
+          border-radius:12px;padding:9px 11px;font-size:12px;margin:8px 0}
+  .toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:90%;
+         background:#0b3b2c;color:#bdf7e2;border:1px solid #1d7d5f;padding:9px 16px;border-radius:999px;
+         font-size:13px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1;transform:none}
+  .spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.25);border-top-color:var(--acc);
+           border-radius:50%;display:inline-block;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media(min-width:560px){ h1{font-size:19px} .k{width:86px;flex-basis:86px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">م</div>
+      <div class="txt">
+        <h1>مكتب المتابعة — بيانات الفنادق</h1>
+        <div class="sub">اكتب اسم الفندق → التليفون والموقع وإيميلات الأقسام، ومصدر كل حاجة وتاريخ آخر تحقق</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="card" id="voucherCard" style="margin:10px 0 4px">
+    <div class="row" style="justify-content:space-between;align-items:center;gap:10px">
+      <div>
+        <div class="sech" style="margin:0">فاوتشر الحجز</div>
+        <div class="small muted">الصق نص التأكيد → نستخرج اسم الفندق والتليفون والإيميل ورقم الحجز والمورد والتواريخ.</div>
+      </div>
+      <button class="btn ghost small" id="vToggle">فتح</button>
+    </div>
+    <div id="vBody" hidden style="margin-top:10px">
+      <textarea id="vtext" rows="8" dir="auto" placeholder="الصق نص الفاوتشر هنا…"
+        style="width:100%;box-sizing:border-box;background:var(--card2);border:1px solid var(--line);
+               border-radius:12px;padding:10px;color:var(--txt);font-family:inherit;font-size:14px;line-height:1.6"></textarea>
+      <div class="row" style="margin-top:8px;gap:8px">
+        <button class="btn primary small" id="vParse">استخرج البيانات</button>
+        <button class="btn ghost small" id="vClear">مسح</button>
+      </div>
+      <div id="vout"></div>
+    </div>
+  </div>
+
+  <div class="searchbox">
+    <div class="field">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="اسم الفندق…" aria-label="بحث">
+      <button class="btn ghost small" id="clear" hidden>مسح</button>
+    </div>
+    <div class="toolbar">
+      <div class="muted small" id="dbinfo">…</div>
+      <div class="row" style="gap:8px">
+        <button class="btn ghost small" id="exportCsv">تصدير CSV</button>
+        <button class="btn ghost small" id="exportJson">تصدير JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+  <div id="out"></div>
+
+  <div class="foot">
+    المصادر: OpenStreetMap / Nominatim، وWikidata، وموقع الفندق نفسه.<br>
+    مفيش أي بيانات مخترعة: لو مفيش إيميل منشور، بنكتب «ملقيتش» وبنقول المصادر اللي اتفحصت.
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>window.INLINE_DB = [{"id": "four-seasons-hotel-cairo-at-nile-plaza-cairo", "name": "Four Seasons Hotel Cairo at Nile Plaza", "city": "Cairo", "country": "Egypt", "address": "Four Seasons Hotel Cairo at Nile Plaza, 1089, Kornish Al Nil Street, Garden City, Al Manyal, Cairo, 11519, Egypt", "lat": 30.0362273, "lon": 31.2293727, "phone": "+20227917000", "phone_source": "wikidata", "website": "https://www.fourseasons.com/caironp", "website_source": "osm", "osm_url": "https://www.openstreetmap.org/node/9612802978", "emails": [], "sources": ["https://nominatim.openstreetmap.org/", "https://www.wikidata.org/wiki/Q3079995", "https://www.fourseasons.com/caironp", "https://www.fourseasons.com/caironp (blocked)", "https://www.fourseasons.com/contact (blocked)", "https://www.fourseasons.com/contact-us (blocked)", "بحث عام: \"Four Seasons Hotel Cairo at Nile Plaza\" Cairo email contact", "بحث عام: \"Four Seasons Hotel Cairo at Nile Plaza\" site:facebook.com", "بحث عام: \"Four Seasons Hotel Cairo at Nile Plaza\" site:instagram.com", "https://www.paywithfour.com/", "https://en.wikipedia.org/wiki/4"], "status": "no_email", "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — الإيميلات القديمة لسه معروضة، محتاجة تأكيد — اتشال إيميل مش تابع للفندق", "checked_at": "2026-12-22", "last_attempt_at": "2026-12-22", "aliases": ["فور سيزونز", "فور سيزون النيل", "Four Seasons"]}, {"id": "hilton-cairo-zamalek-residences-zamalek", "name": "Hilton Cairo Zamalek Residences", "city": "Zamalek", "country": "Egypt", "address": "Hilton Cairo Zamalek Residences, 21, Mohamed Mazhar Street, Mohamed Mazhar, Zamalek, Cairo, 11568, Egypt", "lat": 30.0676653, "lon": 31.2225725, "phone": "+20227370055", "phone_source": "osm", "website": "https://www.hilton.com/en/hotels/caizrhi-hilton-cairo-zamalek-residences", "website_source": "osm", "osm_url": "https://www.openstreetmap.org/way/241108720", "emails": [], "sources": ["https://nominatim.openstreetmap.org/", "https://www.hilton.com/en/hotels/caizrhi-hilton-cairo-zamalek-residences", "https://r.jina.ai/https://www.hilton.com/en/hotels/caizrhi-hilton-cairo-zamalek-residences", "https://r.jina.ai/https://www.hilton.com/contact", "https://r.jina.ai/https://www.hilton.com/contact-us", "بحث عام: \"Hilton Cairo Zamalek Residences\" Zamalek email contact", "بحث عام: \"Hilton Cairo Zamalek Residences\" site:facebook.com", "بحث عام: \"Hilton Cairo Zamalek Residences\" site:instagram.com"], "status": "no_email", "note": "اتفحصت 3 صفحة على الموقع ومفيش إيميل منشور", "checked_at": "2026-12-22", "last_attempt_at": "2026-12-22", "aliases": ["هيلتون", "هيلتون الزمالك", "Hilton"], "pages_checked": ["https://www.hilton.com/en/hotels/caizrhi-hilton-cairo-zamalek-residences", "https://www.hilton.com/contact", "https://www.hilton.com/contact-us"], "contact_url": "https://www.hilton.com/contact"}, {"id": "intercontinental-cairo-semiramis-an-ihg-hotel-cairo", "name": "InterContinental Cairo Semiramis, an IHG Hotel", "city": "Cairo", "country": "Egypt", "address": "InterContinental Cairo Semiramis, an IHG Hotel, Kamal Al Din Hussain Street, Qasr Al Doubara, Bab al Luq, Cairo, 11519, Egypt", "lat": 30.0428649, "lon": 31.2322607, "phone": "", "phone_source": "", "website": "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail", "website_source": "osm", "osm_url": "https://www.openstreetmap.org/way/768018735", "emails": [{"address": "info.semiramisic@ihg.com", "dept": "info", "dept_ar": "عام", "on_site_domain": true, "confidence": "high", "source": "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail", "found_on": "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail", "how": "text", "source_type": "hotel-site"}], "sources": ["https://nominatim.openstreetmap.org/", "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail", "https://r.jina.ai/https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail", "https://r.jina.ai/https://www.ihg.com/contact", "https://r.jina.ai/https://www.ihg.com/contact-us", "بحث عام: \"InterContinental Cairo Semiramis, an IHG Hotel\" Cairo email contact", "بحث عام: \"InterContinental Cairo Semiramis, an IHG Hotel\" site:facebook.com", "بحث عام: \"InterContinental Cairo Semiramis, an IHG Hotel\" site:instagram.com", "https://www.intercontinental.com/hotels/gb/en/reservation?/ (403)", "https://www.ihgplc.com/en/our-brands/intercontinental", "https://www.intercontinental.com/hotels/gb/en/los-angeles/laxhc/hoteldetail?fromRedirect=true&qSrt=sBR (403)"], "status": "ok", "note": "اتفحصت 3 صفحة على الموقع", "checked_at": "2026-12-22", "last_attempt_at": "2026-12-22", "phone_alt": "18884246835", "phone_note": "رقم من الموقع — ممكن يكون خط الحجز المركزي مش الفندق", "aliases": ["انتركونتيننتال", "سيميراميس", "InterContinental"], "pages_checked": ["https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail", "https://www.ihg.com/contact", "https://www.ihg.com/contact-us"], "contact_url": "https://www.ihg.com/contact"}, {"id": "kempinski-nile-hotel-garden-city-cairo-cairo", "name": "Kempinski Nile Hotel Garden City Cairo", "city": "Cairo", "country": "Egypt", "address": "Kempinski Nile Hotel Garden City Cairo, 12, Ahmed Pasha Street, Garden City, Bab al Luq, Cairo, 11241, Egypt", "lat": 30.0387215, "lon": 31.2308501, "phone": "+20227980000", "phone_source": "wikidata", "website": "https://www.kempinski.com/en/cairo/nile-hotel/", "website_source": "osm", "osm_url": "https://www.openstreetmap.org/relation/10736855", "emails": [{"address": "reservation.cairo@kempinski.com", "dept": "reservations", "dept_ar": "حجوزات", "on_site_domain": true, "confidence": "high", "source": "https://www.kempinski.com/en/nile-hotel", "found_on": "https://www.kempinski.com/en/nile-hotel", "how": "jsonld", "source_type": "hotel-site"}, {"address": "reservations.cairo@kempinski.com", "dept": "reservations", "dept_ar": "حجوزات", "on_site_domain": true, "confidence": "high", "source": "https://www.kempinski.com/en/nile-hotel", "found_on": "https://www.kempinski.com/en/nile-hotel", "how": "text", "source_type": "hotel-site"}, {"address": "reservations.corporate@kempinski.com", "dept": "reservations", "dept_ar": "حجوزات", "on_site_domain": true, "confidence": "high", "source": "https://www.kempinski.com/en/nile-hotel", "found_on": "https://www.kempinski.com/en/nile-hotel", "how": "text", "source_type": "hotel-site"}, {"address": "info.development@kempinski.com", "dept": "info", "dept_ar": "عام", "on_site_domain": true, "confidence": "high", "source": "https://www.kempinski.com/en/nile-hotel", "found_on": "https://www.kempinski.com/en/nile-hotel", "how": "text", "source_type": "hotel-site"}, {"address": "info.residences@kempinski.com", "dept": "info", "dept_ar": "عام", "on_site_domain": true, "confidence": "high", "source": "https://www.kempinski.com/en/nile-hotel", "found_on": "https://www.kempinski.com/en/nile-hotel", "how": "text", "source_type": "hotel-site"}, {"address": "meetings.cairo@kempinski.com", "dept": "sales_events", "dept_ar": "مبيعات وفعاليات", "on_site_domain": true, "confidence": "high", "source": "https://www.kempinski.com/en/nile-hotel", "found_on": "https://www.kempinski.com/en/nile-hotel", "how": "text", "source_type": "hotel-site"}, {"address": "restaurant.cairo@kempinski.com", "dept": "other", "dept_ar": "أخرى", "on_site_domain": true, "confidence": "high", "source": "https://www.kempinski.com/en/nile-hotel", "found_on": "https://www.kempinski.com/en/nile-hotel", "how": "text", "source_type": "hotel-site"}, {"address": "data.privacy@kempinski.com", "dept": "other", "dept_ar": "أخرى", "on_site_domain": true, "confidence": "high", "source": "https://www.kempinski.com/en/privacy-policy", "found_on": "https://www.kempinski.com/en/privacy-policy", "how": "text", "source_type": "hotel-site"}, {"address": "pr.corporate@kempinski.com", "dept": "marketing", "dept_ar": "تسويق", "on_site_domain": true, "confidence": "high", "source": "https://www.kempinski.com/en/nile-hotel", "found_on": "https://www.kempinski.com/en/nile-hotel", "how": "text", "source_type": "hotel-site"}], "sources": ["https://nominatim.openstreetmap.org/", "https://www.wikidata.org/wiki/Q63384061", "https://www.kempinski.com/en/nile-hotel", "https://www.kempinski.com/en/about-us", "https://www.kempinski.com/en/contact-us", "https://www.kempinski.com/en/nile-hotel/meetings-events", "https://www.kempinski.com/en/legal", "https://www.kempinski.com/en/privacy-policy", "https://www.kempinski.com/en/imprint", "https://www.kempinski.com/en/", "https://www.kempinski.com/en/nymphenburg/legal-notice", "بحث عام: \"Kempinski Nile Hotel Garden City Cairo\" Cairo email contact", "https://en.wikipedia.org/wiki/Kempinski", "https://de.wikipedia.org/wiki/Kempinski", "بحث عام: \"Kempinski Nile Hotel Garden City Cairo\" site:facebook.com", "بحث عام: \"Kempinski Nile Hotel Garden City Cairo\" site:instagram.com"], "status": "ok", "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 1 إيميل مش تابع للفندق ده", "checked_at": "2026-12-22", "last_attempt_at": "2026-12-22", "aliases": ["كمبينسكي", "كمبينسكي النيل", "Kempinski"], "pages_checked": ["https://www.kempinski.com/en/nile-hotel", "https://www.kempinski.com/en/nile-hotel/meetings-events", "https://www.kempinski.com/en/about-us", "https://www.kempinski.com/en/contact-us", "https://www.kempinski.com/en/nymphenburg/legal-notice", "https://www.kempinski.com/en/privacy-policy", "https://www.kempinski.com/en/imprint", "https://www.kempinski.com/en/", "https://www.kempinski.com/en/contact-us"], "contact_url": "https://www.kempinski.com/en/contact-us"}, {"id": "pyramids-view-inn-giza", "name": "Pyramids View Inn", "city": "Giza", "country": "Egypt", "address": "Pyramids View Inn, Abou Al Houl Al Syahi Western Street, Kom al Akhdar, Giza, Aj Jiza, 12125, Egypt", "lat": 29.9748143, "lon": 31.1411423, "phone": "+201024732934", "phone_source": "site", "website": "https://pyramidsviewinn.com", "website_source": "osm", "osm_url": "https://www.openstreetmap.org/way/1044737936", "emails": [{"address": "samy@pyramidsviewinn.com", "dept": "other", "dept_ar": "أخرى", "on_site_domain": true, "confidence": "high", "source": "https://pyramidsviewinn.com/", "how": "mailto"}], "sources": ["https://nominatim.openstreetmap.org/", "https://www.wikidata.org/wiki/Q111400505", "https://pyramidsviewinn.com/", "https://pyramidsviewinn.com/about", "https://pyramidsviewinn.com/contact"], "status": "ok", "note": "", "checked_at": "2026-12-22", "last_attempt_at": "2026-12-22", "aliases": ["بيراميدز فيو", "بيت الاهرامات"]}, {"id": "sofitel-cairo-el-gezirah", "name": "Sofitel Cairo El Gezirah", "city": "", "country": "", "address": "", "lat": 0, "lon": 0, "phone": "+20227373737", "phone_source": "wikidata", "website": "https://all.accor.com/hotel/5307/index.de.shtml", "website_source": "wikidata", "osm_url": "", "emails": [{"address": "h5307@sofitel.com", "dept": "other", "dept_ar": "أخرى", "on_site_domain": false, "confidence": "low", "source": "https://all.accor.com/hotel/5307/index.de.shtml", "how": "text"}], "sources": ["https://www.wikidata.org/wiki/Q7553762", "https://all.accor.com/hotel/5307/index.de.shtml", "https://help.accor.com/s/contact?language=en_US#x3D;de&amp;topicId&%23x3D;0TO3W000000GqhRWAS&amp;webFormId&%23x3D;a0i3W000001w35jQAA", "https://all.accor.com/contact"], "status": "ok", "note": "إيميل منشور على صفحة الفندق بكود الفندق (h5307) — مش مؤكد إنه مقروء من حد", "checked_at": "2026-12-22", "last_attempt_at": "2026-12-22", "aliases": ["سوفيتيل", "سوفيتل الجزيرة", "Sofitel"]}, {"id": "steigenberger-hotel-el-tahrir-cairo-cairo", "name": "Steigenberger Hotel El Tahrir Cairo", "city": "Cairo", "country": "Egypt", "address": "Steigenberger Hotel El Tahrir Cairo, 2, Champollion Street, Al Ismalia, Al-Azbakeya, Cairo, 11956, Egypt", "lat": 30.047163, "lon": 31.2355616, "phone": "+20225750777", "phone_source": "wikidata", "website": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo", "website_source": "wikidata", "osm_url": "https://www.openstreetmap.org/way/505207330", "emails": [{"address": "reservations.eltahrir@steigenberger.com", "dept": "reservations", "dept_ar": "حجوزات", "on_site_domain": false, "confidence": "high", "source": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo", "how": "text"}, {"address": "frontoffice.eltahrir@steigenberger.com", "dept": "front_office", "dept_ar": "استقبال", "on_site_domain": false, "confidence": "high", "source": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo", "how": "text"}, {"address": "cairo.eltahrir@steigenberger.com", "dept": "other", "dept_ar": "أخرى", "on_site_domain": false, "confidence": "high", "source": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo", "how": "mailto"}], "sources": ["https://nominatim.openstreetmap.org/", "https://www.wikidata.org/wiki/Q47429618", "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo", "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo/location-direction"], "status": "ok", "note": "اتجاهل 5 إيميل على نفس الموقع بتاع فنادق/إدارات تانية (مش للفندق ده)", "checked_at": "2026-12-22", "last_attempt_at": "2026-12-22", "aliases": ["ستيجنبرجر", "ستيجنبرجر التحرير", "Steigenberger"]}, {"id": "the-nile-ritz-carlton-cairo-cairo", "name": "The Nile Ritz-Carlton, Cairo", "city": "Cairo", "country": "Egypt", "address": "The Nile Ritz-Carlton, Cairo, Wasem Hassn Street, Al Ismalia, Bab al Luq, Cairo, 11556, Egypt", "lat": 30.0458564, "lon": 31.2323645, "phone": "+20225778899", "phone_source": "wikidata", "website": "https://www.ritzcarlton.com/en/hotels/middle-east/cairo", "website_source": "wikidata", "osm_url": "https://www.openstreetmap.org/way/30925785", "emails": [], "sources": ["https://nominatim.openstreetmap.org/", "https://www.wikidata.org/wiki/Q54887660", "https://www.ritzcarlton.com/en/hotels/cairz-the-nile-ritz-carlton-cairo/overview/", "https://www.ritzcarlton.com/en/about-the-ritz-carlton/", "https://www.ritzcarlton.com/contact"], "status": "no_email", "note": "الموقع اتفتح بس مفيش إيميل منشور عليه (غالبًا بيستخدم فورم)", "checked_at": "2026-12-22", "last_attempt_at": "2026-12-22", "aliases": ["ريتز كارلتون", "ريتز", "Ritz Carlton"]}];</script>
+<script>
+"use strict";
+const DB_URL = "data/hotels.json";
+const LS_ROWS = "hoteldesk.rows.v1";
+const LS_QUEUE = "hoteldesk.queue.v1";
+
+let DB = [];          // من الملف
+let LOCAL = [];       // من بحث الموظف على الجهاز
+let LAST_OSM = [];    // نتائج الخريطة الحالية
+let lastOsmAt = 0;
+
+/* ---------- أدوات نصية ---------- */
+const AR_MAP = {"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ئ":"ي","ؤ":"و","ة":"ه","ﻻ":"لا","ـ":""};
+function norm(s){
+  if(!s) return "";
+  s = String(s).toLowerCase();
+  s = s.replace(/[\u064B-\u0652\u0670\u0640]/g,"");     // تشكيل وتطويل
+  s = s.replace(/[أإآٱىئةؤ]/g, c => AR_MAP[c] || c);
+  s = s.replace(/[^0-9a-z\u0600-\u06FF]+/g," ").trim();
+  return s;
+}
+function tokens(s){ return norm(s).split(" ").filter(t=>t.length>1); }
+function esc(s){ return String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(d){
+  if(!d) return "—";
+  const [y,m,dd] = d.split("-");
+  return `${dd}/${m}/${y}`;
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+function copyText(txt, btn){
+  const done = ()=>{ if(btn){btn.classList.add("done"); btn.textContent="اتنسخ ✓"; setTimeout(()=>{btn.classList.remove("done"); btn.textContent="نسخ";},1400);} toast("اتنسخ"); };
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(txt).then(done).catch(()=>fallback()); }
+  else fallback();
+  function fallback(){
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ toast("النسخ مش متاح — اضغط مطولًا على النص"); }
+    ta.remove();
+  }
+}
+
+/* ---------- تخزين محلي ---------- */
+function loadLocal(){
+  try{ LOCAL = JSON.parse(localStorage.getItem(LS_ROWS) || "[]"); }catch(e){ LOCAL = []; }
+}
+function saveLocal(){
+  try{ localStorage.setItem(LS_ROWS, JSON.stringify(LOCAL)); }catch(e){}
+}
+function queue(){
+  try{ return JSON.parse(localStorage.getItem(LS_QUEUE) || "[]"); }catch(e){ return []; }
+}
+function addToQueue(name, city){
+  const q = queue();
+  if(q.some(x=>norm(x.name)===norm(name))) return false;
+  q.push({name, city: city||"", added_at: today()});
+  try{ localStorage.setItem(LS_QUEUE, JSON.stringify(q)); }catch(e){}
+  return true;
+}
+
+/* ---------- إيميلات الموظف (إدخال يدوي) ---------- */
+const LS_MANUAL = "hoteldesk.manual.v1";
+function manualMap(){
+  try{ return JSON.parse(localStorage.getItem(LS_MANUAL) || "{}"); }catch(e){ return {}; }
+}
+function manualFor(id){ return manualMap()[id] || []; }
+function addManualEmail(id, addr){
+  const m = manualMap();
+  const list = m[id] || [];
+  if(list.some(x => String(x.address).toLowerCase() === addr.toLowerCase())) return false;
+  list.push({address: addr, dept_ar: "إدخال يدوي", source: "إدخال يدوي",
+             confidence: "manual", added_at: today()});
+  m[id] = list;
+  try{ localStorage.setItem(LS_MANUAL, JSON.stringify(m)); }catch(e){}
+  return true;
+}
+function emailsOf(r){
+  const base = r.emails || [];
+  const extra = manualFor(r.id).filter(m => !base.some(b => String(b.address).toLowerCase() === String(m.address).toLowerCase()));
+  return base.concat(extra);
+}
+
+/* ---------- تحميل قاعدة البيانات ---------- */
+async function loadDB(){
+  const banner = document.getElementById("banner");
+  if(window.INLINE_DB && Array.isArray(window.INLINE_DB)){
+    DB = window.INLINE_DB; banner.innerHTML = "";
+    renderInfo(); renderHome(); return;
+  }
+  try{
+    const r = await fetch(DB_URL + "?v=" + Date.now(), {cache:"no-store"});
+    if(!r.ok) throw new Error(r.status);
+    DB = await r.json();
+    banner.innerHTML = "";
+  }catch(e){
+    banner.innerHTML = `<div class="banner">مش قادر أقرأ ملف البيانات (${esc(e.message)}). لو بتفتح الملف مباشرة من غير سيرفر، شغّل صفحة من GitHub Pages أو <code>python3 -m http.server</code>. البحث في اللي محفوظ على الجهاز شغال عادي.</div>`;
+    DB = [];
+  }
+  renderInfo(); renderHome();
+}
+
+function allRows(){ return DB.concat(LOCAL.filter(l=>!DB.some(d=>d.id===l.id))); }
+
+function renderInfo(){
+  const rows = allRows();
+  const okEmails = rows.filter(r=>(r.emails||[]).length).length;
+  const q = queue().length;
+  document.getElementById("dbinfo").innerHTML =
+    `<span class="num">${rows.length}</span> فندق · <span class="num">${okEmails}</span> فيهم إيميل` + (q? ` · <span class="num">${q}</span> في قائمة الانتظار` : "");
+}
+
+/* ---------- بحث ---------- */
+/* كل كلمة في الاستعلام لازم تتطابق مع كلمة في اسم الفندق أو أسمائه البديلة أو مدينته أو بلده.
+   التطابق بادئة (prefix) والترتيب مش مهم، فـ«kempin» و«four point» و«hilton zamalek» بيشتغلوا. */
+function rowIndex(row){
+  return {
+    name:    tokens(row.name || ""),
+    alias:   (row.aliases || []).reduce((acc, a) => acc.concat(tokens(a)), []),
+    city:    tokens(row.city || ""),
+    country: tokens(row.country || "")
+  };
+}
+function hasPrefix(words, t){
+  for(const w of words){ if(w.startsWith(t)) return true; }
+  return false;
+}
+function matchScore(row, qt, nq){
+  const idx = rowIndex(row);
+  let inName = 0, inAlias = 0, inCity = 0, inCountry = 0;
+  for(const t of qt){
+    if(hasPrefix(idx.name, t)) inName++;
+    else if(hasPrefix(idx.alias, t)) inAlias++;
+    else if(hasPrefix(idx.city, t)) inCity++;
+    else if(hasPrefix(idx.country, t)) inCountry++;
+    else return 0;                      // كلمة مش موجودة في الفندق → مش نتيجة
+  }
+  const name = norm(row.name || "");
+  const aliasFull = (row.aliases || []).map(norm);
+  let s = 0;
+  if(name === nq) s += 1000;                              // الاسم بالظبط
+  else if(name.startsWith(nq)) s += 600;                   // الاسم بيبدأ بالاستعلام
+  else if(inName === qt.length) s += 400;                  // كل الكلمات في الاسم
+  else if(aliasFull.includes(nq)) s += 360;                // اسم بديل بالظبط
+  else if(aliasFull.some(a => a.startsWith(nq))) s += 320;  // الاسم البديل بيبدأ بالاستعلام
+  else if(inName) s += 240;                                // بعض الكلمات في الاسم
+  else if(inAlias) s += 160;                               // كلمات في الاسم البديل
+  else if(inCity) s += 100;                                // المدينة
+  else if(inCountry) s += 60;                              // البلد
+  s += inName*20 + inAlias*12 + inCity*6 + inCountry*2;
+  if((row.emails || []).length) s += 3;                    // الأفضلية للي عنده إيميل
+  return s;
+}
+
+function search(q){
+  const rows = allRows();
+  const qt = tokens(q);
+  if(!qt.length) return [];
+  const nq = norm(q);
+  return rows.map(r => ({r, s: matchScore(r, qt, nq)}))
+             .filter(x => x.s > 0)
+             .sort((a,b) => (b.s - a.s) || norm(a.r.name).localeCompare(norm(b.r.name)))
+             .map(x => x.r);
+}
+
+/* ---------- عرض ---------- */
+const STATUS = {
+  ok:        {cls:"ok",   label:"تم التحقق", short:"متحقق"},
+  no_email:  {cls:"warn", label:"مفيش إيميل منشور", short:"مفيش إيميل"},
+  stale:     {cls:"warn", label:"بيانات قديمة / محتاجة تأكيد", short:"قديم"},
+  blocked:   {cls:"bad",  label:"الموقع رفض الوصول", short:"محجوب"},
+  error:     {cls:"bad",  label:"الموقع مش متاح", short:"مش متاح"},
+  no_website:{cls:"bad",  label:"مفيش موقع معروف", short:"مفيش موقع"},
+  osm_only:  {cls:"warn", label:"من الخريطة — الإيميلات لسه", short:"من الخريطة"},
+  new:       {cls:"warn", label:"جديد", short:"جديد"},
+};
+
+function emailRow(e){
+  const manual = e.confidence === "manual" || e.source === "إدخال يدوي" || e.source === "فاوتشر حجز";
+  const stype = e.source_type || (e.source === "فاوتشر حجز" ? "voucher" : "hotel-site");
+  const typeLabel = stype === "voucher" ? "فاوتشر حجز"
+    : stype === "search-snippet" ? "نتيجة بحث"
+    : stype === "search-page" ? "صفحة من البحث"
+    : stype === "facebook-snippet" ? "سوشيال (في نتيجة بحث)"
+    : stype === "instagram-snippet" ? "سوشيال (في نتيجة بحث)"
+    : "موقع الفندق";
+  const low = !manual && e.confidence !== "high";
+  const src = e.source || "";
+  let srcHtml;
+  if(manual){
+    const lab = (e.source === "فاوتشر حجز") ? "فاوتشر حجز" : "إدخال يدوي";
+    srcHtml = `${lab}${e.added_at? " · "+fmtDate(e.added_at):""}`;
+  } else if(src){
+    let label = src;
+    try{
+      const x = new URL(src);
+      label = x.hostname.replace(/^www\./,"") + (x.pathname && x.pathname !== "/" ? x.pathname : "");
+    }catch(_){}
+    if(label.length > 52) label = label.slice(0,52) + "…";
+    srcHtml = `${typeLabel}: <a href="${esc(src)}" target="_blank" rel="noopener" title="${esc(src)}">${esc(label)}</a>`;
+  } else {
+    srcHtml = typeLabel;
+  }
+  return `<div class="em">
+    <div class="body">
+      <div class="addr mono" style="background:none;border:0;padding:0">${esc(e.address)}</div>
+      <div class="meta">
+        <span class="dept ${low?"low":""}">${esc(e.dept_ar||"أخرى")}${low?" · مش مؤكد":""}</span>
+        <span class="src ltr" style="direction:ltr;text-align:left">${srcHtml}</span>
+      </div>
+    </div>
+    <button class="copy" data-copy="${esc(e.address)}">نسخ</button>
+  </div>`;
+}
+
+function card(r){
+  const st = STATUS[r.status] || {cls:"warn", label:r.status||"—"};
+  const emails = emailsOf(r);
+  const phone = r.phone || "";
+  const alt = r.phone_alt || "";
+  const site = r.website || "";
+  const checked = r.checked_at ? fmtDate(r.checked_at) : "لسه";
+  const isLocal = LOCAL.some(l=>l.id===r.id) && !DB.some(d=>d.id===r.id);
+
+  let emailsHtml;
+  if(emails.length){
+    emailsHtml = `<div class="emails">${emails.map(emailRow).join("")}</div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" data-copyall="${esc(r.id)}">نسخ كل الإيميلات</button>
+        <span class="small muted">آخر تحقق: ${checked}</span>
+      </div>`;
+  } else {
+    const uniq = [...new Set(r.sources||[])];
+    const pages = uniq.filter(u=>!u.includes("nominatim.openstreetmap.org") && !u.includes("wikidata.org"));
+    const list = (pages.length? pages : uniq).slice(-4);
+    const tried = list.map(u=>{
+      let label = u;
+      try{ const x = new URL(u); label = x.hostname.replace(/^www\./,"") + (x.pathname && x.pathname !== "/" ? x.pathname : ""); }catch(_){}
+      if(label.length > 44) label = label.slice(0,44) + "…";
+      return `<a class="ltr" href="${esc(u)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+    }).join("<br>");
+    const pagesChecked = (r.pages_checked && r.pages_checked.length)
+      ? r.pages_checked
+      : (r.sources || []).filter(u => !u.includes("nominatim.openstreetmap.org") && !u.includes("wikidata.org"));
+    const pagesHtml = pagesChecked.length
+      ? `<div class="small muted" style="margin-top:6px">الصفحات اللي اتفحصت (${pagesChecked.length}):</div>
+         <div class="small ltr" style="direction:ltr;text-align:left">${pagesChecked.slice(0,8).map(u=>{
+            let lab=u; try{ const x=new URL(u); lab=x.hostname.replace(/^www\./,"")+(x.pathname||""); }catch(_){}
+            return `<div><a href="${esc(u)}" target="_blank" rel="noopener">${esc(lab.length>64? lab.slice(0,64)+"…" : lab)}</a></div>`;
+         }).join("")}</div>`
+      : "";
+    emailsHtml = `<div class="empty">
+        <div class="big">ملقيتش إيميل منشور</div>
+        <div class="small muted" style="margin-top:4px">${esc(r.note || "الموقع اتفتح ومفيش إيميل عليه")}</div>
+        ${phone? `<div class="small" style="margin-top:6px">التليفون: <a class="ltr mono" href="tel:${esc(phone)}" style="color:var(--txt)">${esc(phone)}</a></div>`:""}
+        ${site? `<div class="small" style="margin-top:4px">صفحة الفندق: <a class="ltr" href="${esc(site)}" target="_blank" rel="noopener">${esc(site.replace(/^https?:\/\//,"").slice(0,60))}</a></div>`:""}
+        ${r.contact_url? `<div class="small" style="margin-top:4px">صفحة التواصل/الفورم: <a class="ltr" href="${esc(r.contact_url)}" target="_blank" rel="noopener">${esc(r.contact_url.replace(/^https?:\/\//,"").slice(0,60))}</a></div>`:""}
+        ${pagesHtml}
+      </div>`;
+  }
+
+  return `<div class="card" data-id="${esc(r.id)}">
+    <h2>${esc(r.name)}</h2>
+    <div class="loc">${esc(r.city||"")}${r.country? " · "+esc(r.country):""} ${isLocal? '· <span class="badge">من بحثك على الجهاز</span>':""}</div>
+    <div class="chips">
+      <span class="chip ${st.cls}">${esc(st.label)}</span>
+      ${r.phone_source? `<span class="chip">التليفون: ${r.phone_source==="osm"?"الخريطة":r.phone_source==="wikidata"?"Wikidata":"الموقع"}</span>`:""}
+      <span class="chip">آخر تحقق: ${checked}</span>
+    </div>
+
+    <div class="kv">
+      <div class="k">التليفون</div>
+      <div class="v">${phone? `<a class="ltr mono" href="tel:${esc(phone)}" style="color:var(--txt)">${esc(phone)}</a>`:
+        `<span class="muted small">ملقيتش تليفون في المصادر المجانية${alt? ` · رقم من الموقع: <span class="ltr mono">${esc(alt)}</span>`:""}</span>`}
+        ${r.phone_note? `<div class="small muted">${esc(r.phone_note)}</div>`:""}
+      </div>
+    </div>
+    <div class="kv">
+      <div class="k">الموقع</div>
+      <div class="v">${site? `<a class="ltr" href="${esc(site)}" target="_blank" rel="noopener">${esc(site.replace(/^https?:\/\//,"").slice(0,58))}</a>`:
+        `<span class="muted small">مفيش موقع معروف — ضيفه من البحث على الإنترنت</span>`}</div>
+    </div>
+    <div class="sec">
+      <div class="sech">إيميلات الأقسام ${emails.length? `<span class="badge num">${emails.length}</span>`:""}</div>
+      ${emailsHtml}
+    </div>
+    ${r.osm_url? `<div class="row small" style="margin-top:8px"><a href="${esc(r.osm_url)}" target="_blank" rel="noopener">على الخريطة</a></div>`:""}
+    <div class="sec">
+      <div class="sech">عندك إيميل للفندق؟</div>
+      <div class="field" style="padding:8px 10px">
+        <input id="man-${esc(r.id)}" type="email" inputmode="email" dir="ltr" autocomplete="off" placeholder="name@hotel.com">
+        <button class="btn primary small" data-addemail="${esc(r.id)}">حفظ</button>
+      </div>
+      <div class="small muted" style="margin-top:4px">بيتسجل بمصدر «إدخال يدوي» وتاريخ النهاردة، على الجهاز ده بس — ومش بيتبعت لحد.</div>
+    </div>
+  </div>`;
+}
+
+function renderHome(){
+  const out = document.getElementById("out");
+  const rows = allRows();
+  if(!rows.length){
+    out.innerHTML = `<div class="card"><h2>ابدأ ببحث</h2><div class="small muted">اكتب اسم فندق. لو مش موجود في القاعدة، اضغط «دوّر على الخريطة» وهيبهلك التليفون والموقع، والفندق هيتضاف لقائمة الفحص.</div></div>`;
+    return;
+  }
+  const recent = rows.slice().sort((a,b)=> (b.checked_at||"").localeCompare(a.checked_at||"")).slice(0,8);
+  out.innerHTML = `<div class="small muted" style="margin:6px 2px 8px">فنادق في القاعدة (<span class="num">${rows.length}</span>)</div>
+    <div class="list">${recent.map(r=>`
+      <div class="item" data-open="${esc(r.id)}">
+        <div><div class="n">${esc(r.name)}</div><div class="c">${esc(r.city||"")} · <span class="num">${(r.emails||[]).length}</span> إيميل</div></div>
+        <span class="badge">${esc((STATUS[r.status]||{}).short || (STATUS[r.status]||{}).label || "—")}</span>
+      </div>`).join("")}</div>`;
+}
+
+function renderResults(q){
+  const out = document.getElementById("out");
+  const hits = search(q);
+  const box = `<div class="small muted" style="margin:6px 2px 4px">نتائج البحث عن «${esc(q)}» — <span class="num">${hits.length}</span> نتيجة</div>`;
+  if(hits.length){
+    out.innerHTML = box + hits.map(card).join("") + liveBox(q, true);
+  } else {
+    out.innerHTML = `<div class="card">
+        <div class="big" style="font-weight:700;color:var(--bad)">ملقيتش «${esc(q)}» في القاعدة</div>
+        <div class="small muted" style="margin-top:6px">القاعدة بتكبر مع الاستخدام. دوّر على الخريطة الحين: هات التليفون والموقع، وبعدها الإيميلات بتتجمع آليًا.</div>
+      </div>` + liveBox(q, false);
+  }
+  wire();
+}
+
+function liveBox(q, compact){
+  return `<div class="card" id="live">
+    <h2 style="font-size:15px">${compact? "مش لاقيه؟" : "دوّر بره القاعدة"}</h2>
+    <div class="small muted">بحث مباشر في OpenStreetMap (مجاني، بدون مفتاح). بيرجّع الاسم والعنوان والتليفون والموقع.</div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary" id="osmBtn" data-q="${esc(q)}">دوّر على الخريطة</button>
+      <span class="small muted" id="osmHint"></span>
+    </div>
+    <div id="osmOut"></div>
+  </div>`;
+}
+
+/* ---------- بحث OSM ---------- */
+async function osmFetch(q){
+  const wait = 1100 - (Date.now()-lastOsmAt);
+  if(wait > 0) await new Promise(r=>setTimeout(r, wait));
+  const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&limit=6&accept-language=ar,en&q=" + encodeURIComponent(q);
+  const r = await fetch(url, {headers:{"Accept":"application/json"}});
+  lastOsmAt = Date.now();
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return await r.json();
+}
+
+async function osmSearch(q){
+  const btn = document.getElementById("osmBtn");
+  const hint = document.getElementById("osmHint");
+  const outEl = document.getElementById("osmOut");
+  btn.disabled = true; hint.innerHTML = '<span class="spinner"></span>';
+  const parts = q.split(/\s+/).filter(Boolean);
+  const tries = [q];
+  if(parts.length > 2) tries.push(parts.slice(0, -1).join(" "));
+  if(parts.length > 1) tries.push(parts[0]);
+  let data = [], used = q;
+  try{
+    for(const t of tries){
+      const d = await osmFetch(t);
+      if(d.length){ data = d; used = t; break; }
+    }
+    if(data.length && used !== q){
+      const want = tokens(q);
+      const kept = data.filter(it => {
+        const hay = norm((it.name||"") + " " + (it.display_name||""));
+        return want.every(t => hay.includes(t));
+      });
+      if(kept.length) data = kept; else data = [];
+    }
+    const isHotel = it => {
+      const t = ((it.extratags||{}).tourism || it.type || "").toLowerCase();
+      return ["hotel","resort","guest_house","motel","hostel","apartment"].includes(t);
+    };
+    data.sort((a,b)=> (isHotel(b)?1:0) - (isHotel(a)?1:0));
+    LAST_OSM = data;
+    if(!data.length){
+      outEl.innerHTML = `<div class="empty"><div class="big">ملقيتش</div>
+        <div class="small muted">جرّبنا على الخريطة: ${tries.map(t=>`«${esc(t)}»`).join(" · ")} — مفيش نتيجة.
+        جرّب الاسم زي ما هو مكتوب على الكونفيرميشن، أو بالإنجليزي.</div></div>`;
+    } else {
+      const head = used !== q ? `<div class="small muted" style="margin-top:8px">ملقيتش «${esc(q)}» بالظبط، فالنتايج دي لـ «${esc(used)}»:</div>` : "";
+      outEl.innerHTML = head + `<div class="list" style="margin-top:10px">` + data.map((it,i)=>{
+        const et = it.extratags||{};
+        const phone = et.phone || et["contact:phone"] || "";
+        const site = et.website || et["contact:website"] || it.url || "";
+        const t0 = (et.tourism||it.type||"").toLowerCase();
+        const TYPE_AR = {hotel:"فندق",resort:"منتجع",guest_house:"بيت ضيافة",motel:"موتيل",hostel:"هوستل",
+                         apartment:"شقق فندقية",chalet:"شاليه",yes:"مبنى",building:"مبنى"};
+        const hotelish = ["hotel","resort","guest_house","motel","hostel","apartment","chalet"].includes(t0);
+        const type = hotelish ? (TYPE_AR[t0]||t0) : (t0 ? (TYPE_AR[t0]||t0)+" · مش فندق" : "مش فندق");
+        return `<div class="item" style="align-items:flex-start">
+          <div style="flex:1;min-width:0">
+            <div class="n">${esc(it.name||used)}</div>
+            <div class="c">${esc((it.display_name||"").slice(0,90))}</div>
+            <div class="c" style="margin-top:4px">
+              ${type? `<span class="badge">${esc(type)}</span> `:""}
+              ${phone? `<span class="badge"><span class="ltr">☎ ${esc(phone)}</span></span> `:""}
+              ${site? `<span class="badge">موقع</span>`:""}
+            </div>
+          </div>
+          <button class="btn small" data-add="${i}">إضافة للقاعدة</button>
+        </div>`;
+      }).join("") + `</div>
+      <div class="small muted" style="margin-top:8px">الإضافة بتتحفظ على جهازك، وبتتضاف لقائمة الفحص عشان الإيميلات تتجمع آليًا في التحديث اليومي.</div>`;
+    }
+  }catch(e){
+    outEl.innerHTML = `<div class="banner">البحث المباشر فشل (${esc(e.message)}). جرّب تاني بعد شوية.</div>`;
+  }finally{
+    btn.disabled = false; hint.textContent = "";
+    wire();
+  }
+}
+
+function addOsmRow(i){
+  const it = LAST_OSM[i]; if(!it) return;
+  const et = it.extratags||{};
+  const addr = it.address||{};
+  const city = addr.city||addr.town||addr.village||addr.suburb||"";
+  const typed = (document.getElementById("q").value || "").trim();
+  const osmName = it.name || typed;
+  const name = (tokens(osmName).length >= tokens(typed).length) ? osmName : typed;
+  const id = norm(name+" "+city).replace(/ /g,"-");
+  if(allRows().some(r=>r.id===id)){ toast("الفندق موجود بالفعل"); return; }
+  const row = {
+    id, name, city, country: addr.country||"", address: it.display_name||"",
+    lat: parseFloat(it.lat||0), lon: parseFloat(it.lon||0),
+    phone: (et.phone||et["contact:phone"]||"").replace(/[^\d+]/g,""),
+    phone_source: (et.phone||et["contact:phone"])? "osm":"",
+    website: et.website||et["contact:website"]||et.url||"",
+    website_source: (et.website||et["contact:website"])? "osm":"",
+    osm_url: `https://www.openstreetmap.org/${it.osm_type||"node"}/${it.osm_id||""}`,
+    emails: [], sources:["https://nominatim.openstreetmap.org/"],
+    status: "osm_only", note: "من الخريطة — الإيميلات هتتجمع آليًا في التحديث اليومي",
+    checked_at: "", last_attempt_at: today()
+  };
+  LOCAL.push(row); saveLocal();
+  const queued = addToQueue(name, city);
+  renderInfo();
+  const inp = document.getElementById("q");
+  inp.value = name;
+  document.getElementById("clear").hidden = false;
+  document.getElementById("out").innerHTML = card(row) + liveBox(name, true);
+  wire();
+  toast(queued? "اتضاف + دخل قائمة الفحص" : "اتضاف على الجهاز");
+}
+
+/* ---------- تصدير ---------- */
+function download(filename, text, type){
+  const blob = new Blob([text], {type: type||"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function exportJson(){
+  const payload = {
+    generated_at: new Date().toISOString(),
+    hotels: allRows(),
+    queue: queue()
+  };
+  download(`hotels-${today()}.json`, JSON.stringify(payload, null, 2), "application/json");
+  toast("اتصدّر JSON");
+}
+function exportCsv(){
+  const rows = allRows();
+  const head = ["name","city","phone","website","email","dept","confidence","email_source","status","checked_at","note"];
+  const q = s => `"${String(s??"").replace(/"/g,'""')}"`;
+  const lines = [head.join(",")];
+  for(const r of rows){
+    if(!(r.emails||[]).length){
+      lines.push([r.name,r.city,r.phone||r.phone_alt||"",r.website||"","","","","",r.status,(r.checked_at||r.last_attempt_at||""),r.note||""].map(q).join(","));
+    } else {
+      for(const e of r.emails){
+        lines.push([r.name,r.city,r.phone||"",r.website||"",e.address,e.dept_ar||e.dept,e.confidence,e.source||"",r.status,(r.checked_at||r.last_attempt_at||""),r.note||""].map(q).join(","));
+      }
+    }
+  }
+  download(`hotels-${today()}.csv`, "\uFEFF"+lines.join("\n"), "text/csv;charset=utf-8");
+  toast("اتصدّر CSV");
+}
+
+/* ---------- ربط الأحداث ---------- */
+function wire(){
+  document.querySelectorAll("[data-copy]").forEach(b=>{
+    b.onclick = ()=> copyText(b.getAttribute("data-copy"), b);
+  });
+  document.querySelectorAll("[data-copyall]").forEach(b=>{
+    b.onclick = ()=>{
+      const r = allRows().find(x=>x.id===b.getAttribute("data-copyall"));
+      if(r) copyText((r.emails||[]).map(e=>e.address).join(", "), b);
+    };
+  });
+  document.querySelectorAll("[data-open]").forEach(el=>{
+    el.onclick = ()=>{
+      const r = allRows().find(x=>x.id===el.getAttribute("data-open"));
+      if(!r) return;
+      document.getElementById("q").value = r.name;
+      document.getElementById("out").innerHTML = card(r) + liveBox(r.name, true);
+      wire(); window.scrollTo({top:0, behavior:"smooth"});
+    };
+  });
+  const osmBtn = document.getElementById("osmBtn");
+  if(osmBtn) osmBtn.onclick = ()=> osmSearch(osmBtn.getAttribute("data-q"));
+  document.querySelectorAll("[data-add]").forEach(b=>{
+    b.onclick = ()=> addOsmRow(parseInt(b.getAttribute("data-add"),10));
+  });
+}
+
+
+/* ---------- استخراج بيانات الفاوتشر ---------- */
+const V_FIELDS = [
+  ["hotel_name", "اسم الفندق"],
+  ["hotel_phone", "تليفون الفندق"],
+  ["hotel_email", "إيميل الفندق"],
+  ["booking_ref", "رقم الحجز"],
+  ["supplier", "المورد"],
+  ["checkin", "تاريخ الوصول"],
+  ["checkout", "تاريخ المغادرة"],
+];
+const V_SUPPLIERS = ["hotelbeds","webbeds","web beds","travco","tbo","sunhotels","ratehawk","restel",
+  "smyrooms","bonotel","hoteldo","travelgate","w2m","jumbo","expedia","agoda","booking.com","gta",
+  "miki travel","kuoni","etraveli","hotusa","derbysoft","dhisco","ht platform","connecto","sabre"];
+const MONTHS = {jan:1,january:1,feb:2,february:2,mar:3,march:3,apr:4,april:4,may:5,jun:6,june:6,
+  jul:7,july:7,aug:8,august:8,sep:9,sept:9,september:9,oct:10,october:10,nov:11,november:11,dec:12,december:12};
+
+function vDate(y, m, d){
+  if(!y || !m || !d) return "";
+  if(y < 100) y += 2000;
+  if(m < 1 || m > 12 || d < 1 || d > 31) return "";
+  return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+
+function vFindDates(flat){
+  const hits = [];
+  const push = (idx, iso) => { if(iso && !hits.some(h=>h.iso===iso)) hits.push({idx, iso}); };
+  let m;
+  const reISO = /\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/g;
+  while((m = reISO.exec(flat))) push(m.index, vDate(+m[1], +m[2], +m[3]));
+  const reNum = /\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/g;
+  while((m = reNum.exec(flat))) push(m.index, vDate(+m[3], +m[2], +m[1]));   // يوم/شهر/سنة
+  const reTxt = /\b(\d{1,2})[\s\-]([A-Za-z]{3,9})[\s\-,.]+(\d{2,4})\b/g;
+  while((m = reTxt.exec(flat))){
+    const mon = MONTHS[m[2].toLowerCase()];
+    if(mon) push(m.index, vDate(+m[3], mon, +m[1]));
+  }
+  const reTxt2 = /\b([A-Za-z]{3,9})[\s\-](\d{1,2})[\s\-,.]+(\d{2,4})\b/g;   // Dec 12, 2026
+  while((m = reTxt2.exec(flat))){
+    const mon = MONTHS[m[1].toLowerCase()];
+    if(mon) push(m.index, vDate(+m[3], mon, +m[2]));
+  }
+  return hits.sort((a,b)=>a.idx-b.idx).map(h=>h.iso);
+}
+
+function vNormPhone(raw){
+  let p = String(raw || "").replace(/[^\d+]/g, "");
+  if(p.startsWith("00")) p = "+" + p.slice(2);
+  const digits = p.replace(/\D/g, "");
+  if(digits.length < 8 || digits.length > 15) return "";
+  return p;
+}
+
+function vFieldAfter(flat, labels){
+  for(const lab of labels){
+    const re = new RegExp(String.raw`(?:^|\n)[ \t\-•*]*` + lab + String.raw`[ \t]*[:\-–]?[ \t]*([^\n]{2,90})`, "i");
+    const m = flat.match(re);
+    if(m){
+      const v = m[1].trim().replace(/^[:\-–\s]+/, "").replace(/[\s|·]+$/, "");
+      if(v) return v;
+    }
+  }
+  return "";
+}
+
+function parseVoucher(raw){
+  const text = String(raw || "").replace(/\r/g, "").replace(/\u00a0/g, " ");
+  const flat = text.replace(/[ \t]+/g, " ");
+  const out = {};
+  V_FIELDS.forEach(([k]) => out[k] = "");
+
+  /* إيميل: أول إيميل في النص (لو فيه كذا واحد بناخد الأول ونقول الباقي) */
+  const emails = [...new Set((flat.match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g) || [])
+    .map(e => e.toLowerCase().replace(/[.,;]$/, "")))];
+  if(emails.length) out.hotel_email = emails[0];
+  out._emails_all = emails;
+
+  /* تليفون: الأول اللي جنبه ليبل، وإلا أول رقم معقول مش تاريخ ومش رقم حجز */
+  const phoneLabels = ["hotel\\s*(?:tel|telephone|phone)", "telephone", "tel", "phone", "هاتف", "تليفون", "تليفون الفندق"];
+  let phone = "";
+  for(const lab of phoneLabels){
+    const re = new RegExp(lab + String.raw`\s*(?:no\.?|number|:)?\s*([+()0-9][0-9 ()\-\.]{6,22}\d)`, "i");
+    const m = flat.match(re);
+    if(m){ phone = vNormPhone(m[1]); if(phone) break; }
+  }
+  if(!phone){
+    const cand = flat.match(/(?:\+|00)?\d[\d ()\-\.]{6,18}\d/g) || [];
+    for(const c of cand){
+      const p = vNormPhone(c);
+      if(!p) continue;
+      if(/^\d{4}-\d{2}-\d{2}$/.test(c.trim())) continue;      // تاريخ
+      if(/^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}$/.test(c.trim())) continue;
+      phone = p; break;
+    }
+  }
+  out.hotel_phone = phone;
+
+  /* رقم الحجز */
+  const refLabels = ["booking\\s*(?:reference|ref\\.?|no\\.?|number|#)", "confirmation\\s*(?:no\\.?|number|#)",
+                     "reservation\\s*(?:no\\.?|number|#)", "voucher\\s*(?:no\\.?|number|#)",
+                     "reference\\s*(?:no\\.?|number|#)?", "رقم الحجز", "رقم التأكيد"];
+  const REF_STOP = /^(VOUCHER|RESERVATION|BOOKING|REFERENCE|NUMBER|HOTEL|CONFIRMATION|NO|REF)$/;
+  for(const lab of refLabels){
+    const re = new RegExp(String.raw`(?:^|\n)[ \t\-•*]*` + lab + String.raw`[ \t]*[:\-#]?[ \t]*([A-Za-z0-9\-]{4,24})`, "i");
+    const m = flat.match(re);
+    if(m){
+      const cand = m[1].toUpperCase().replace(/[\-]+$/, "");
+      if(/\d/.test(cand) && !REF_STOP.test(cand)){ out.booking_ref = cand; break; }
+    }
+  }
+
+  /* المورد */
+  const sup = vFieldAfter(flat, ["supplier", "provider", "wholesaler", "المورد"]);
+  const low = flat.toLowerCase();
+  let supHit = "";
+  for(const s of V_SUPPLIERS){ if(low.includes(s)){ supHit = s; break; } }
+  out.supplier = sup || (supHit ? supHit.replace(/\b\w/g, c=>c.toUpperCase()) : "");
+
+  /* اسم الفندق */
+  let name = vFieldAfter(flat, ["hotel\\s*name", "hotel", "property", "property\\s*name",
+                                "accommodation", "اسم الفندق", "الفندق"]);
+  if(name){
+    name = name.replace(/\s*[\|·].*$/, "").replace(/\s{2,}/g, " ").trim();
+    if(name.length > 90) name = "";
+  }
+  if(!name){
+    for(const line of text.split("\n").map(l=>l.trim())){
+      if(line.length < 4 || line.length > 90) continue;
+      if(/@|\+?\d{6,}/.test(line)) continue;
+      if(/(hotel|resort|inn|suites|palace|residences|فندق|ريزيدنس|بالاس)/i.test(line)){
+        name = line.replace(/^[\-\*\s]+/, ""); break;
+      }
+    }
+  }
+  out.hotel_name = name || "";
+
+  /* التواريخ */
+  const dates = vFindDates(flat);
+  const inLab = vFieldAfter(flat, ["check\\s*-?\\s*in", "arrival", "from", "الوصول", "تاريخ الوصول"]);
+  const outLab = vFieldAfter(flat, ["check\\s*-?\\s*out", "departure", "to", "المغادرة", "تاريخ المغادرة"]);
+  const inDates = inLab ? vFindDates(inLab) : [];
+  const outDates = outLab ? vFindDates(outLab) : [];
+  out.checkin = inDates[0] || dates[0] || "";
+  out.checkout = outDates[0] || dates.filter(d => d !== out.checkin)[0] || "";
+
+  out.missing = V_FIELDS.filter(([k]) => !out[k]).map(([, label]) => label);
+  return out;
+}
+
+function vRowHtml(p){
+  const rows = V_FIELDS.map(([k, label]) => {
+    const v = p[k];
+    const cell = v ? `<span class="ltr mono" style="direction:ltr">${esc(v)}</span>` : `<span class="muted">—</span>`;
+    return `<div class="kv"><div class="k">${label}</div><div class="v">${cell}</div></div>`;
+  }).join("");
+  const missing = p.missing.length
+    ? `<div class="banner" style="margin-top:8px">الناقص في الفاوتشر: ${p.missing.map(esc).join("، ")} — سِبناه فاضي بدل ما نخمّنه.</div>`
+    : `<div class="small" style="margin-top:8px;color:var(--ok)">كل الحقول اتقرأت.</div>`;
+  const canSave = !!(p.hotel_name || p.hotel_email || p.hotel_phone);
+  return `<div class="card" style="margin-top:10px">
+    <h2 style="font-size:15px">اللي اتقرأ من الفاوتشر</h2>
+    ${rows}
+    ${missing}
+    ${canSave ? `<div class="row" style="margin-top:10px"><button class="btn primary small" id="vSave">حفظ الفندق في القاعدة</button>
+      <span class="small muted">المصدر هيتسجل «فاوتشر حجز» بتاريخ النهاردة</span></div>`
+      : `<div class="small muted" style="margin-top:10px">مفيش اسم فندق ولا إيميل ولا تليفون — مش هنحفظ حاجة.</div>`}
+  </div>`;
+}
+
+function vSlug(name){
+  return norm(name).replace(/ /g, "-").slice(0, 80) || ("voucher-" + Date.now());
+}
+
+function vSave(p){
+  loadLocal();
+  const nameKey = norm(p.hotel_name || "");
+  const existing = allRows().find(r => norm(r.name) === nameKey) || null;
+  if(existing && p.hotel_email){
+    if(addManualEmail(existing.id, p.hotel_email)){ toast("الفندق موجود — الإيميل اتضاف"); refreshView(); return; }
+    toast("الفندق موجود والإيميل متسجل أصلًا"); refreshView(); return;
+  }
+  const id = existing ? existing.id : vSlug(p.hotel_name || p.hotel_email || ("voucher-" + Date.now()));
+  if(existing){
+    toast("الفندق موجود بالفعل"); refreshView(); return;
+  }
+  const row = {
+    id, name: p.hotel_name || p.hotel_email || "فندق من فاوتشر",
+    city: "", country: "", address: "",
+    phone: p.hotel_phone || "", phone_source: p.hotel_phone ? "voucher" : "",
+    website: "",
+    emails: p.hotel_email ? [{address: p.hotel_email, dept: "other", dept_ar: "من الفاوتشر",
+                              source: "فاوتشر حجز", source_type: "voucher", confidence: "manual",
+                              added_at: today()}] : [],
+    sources: ["فاوتشر حجز"],
+    status: "new",
+    note: `من فاوتشر${p.supplier? " "+p.supplier:""}${p.booking_ref? " · حجز "+p.booking_ref:""}`,
+    checked_at: today(), last_attempt_at: today(),
+    booking: {ref: p.booking_ref || "", supplier: p.supplier || "",
+              checkin: p.checkin || "", checkout: p.checkout || ""},
+    source_type: "voucher",
+  };
+  LOCAL.push(row); saveLocal();
+  toast("اتحفظ في القاعدة ✓");
+  refreshView();
+}
+
+(function wireVoucher(){
+  const card = document.getElementById("voucherCard");
+  if(!card) return;
+  const body = document.getElementById("vBody");
+  const toggle = document.getElementById("vToggle");
+  let lastParsed = null;
+  toggle.onclick = () => {
+    body.hidden = !body.hidden;
+    toggle.textContent = body.hidden ? "فتح" : "قفل";
+    if(!body.hidden) document.getElementById("vtext").focus();
+  };
+  document.getElementById("vClear").onclick = () => {
+    document.getElementById("vtext").value = "";
+    document.getElementById("vout").innerHTML = "";
+    lastParsed = null;
+  };
+  document.getElementById("vParse").onclick = () => {
+    const raw = document.getElementById("vtext").value;
+    if(!raw.trim()){ toast("الصق نص الفاوتشر الأول"); return; }
+    lastParsed = parseVoucher(raw);
+    document.getElementById("vout").innerHTML = vRowHtml(lastParsed);
+    const btn = document.getElementById("vSave");
+    if(btn) btn.onclick = () => vSave(lastParsed);
+  };
+})();
+
+/* ---------- تشغيل ---------- */
+const input = document.getElementById("q");
+input.addEventListener("input", ()=>{
+  const v = input.value.trim();
+  document.getElementById("clear").hidden = !v;
+  if(v.length >= 2) renderResults(v); else renderHome();
+  wire();
+});
+input.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); input.blur(); } });
+document.getElementById("clear").onclick = ()=>{ input.value=""; renderHome(); wire(); };
+document.getElementById("exportCsv").onclick = exportCsv;
+document.getElementById("exportJson").onclick = exportJson;
+
+function refreshView(){
+  const v = (document.getElementById("q").value || "").trim();
+  if(v.length >= 2) renderResults(v); else renderHome();
+  wire();
+}
+
+document.addEventListener("click", (e)=>{
+  const b = e.target && e.target.closest ? e.target.closest("[data-addemail]") : null;
+  if(!b) return;
+  const id = b.getAttribute("data-addemail");
+  const inp = document.getElementById("man-" + id);
+  const v = ((inp && inp.value) || "").trim();
+  if(!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v)){ toast("اكتب إيميل صح"); if(inp) inp.focus(); return; }
+  if(addManualEmail(id, v)){ toast("اتحفظ ✓"); refreshView(); }
+  else toast("الإيميل ده محفوظ أصلًا");
+});
+
+loadLocal();
+loadDB().then(()=>{
+  const m = location.hash.match(/[#&?]q=([^&]+)/);
+  if(m){
+    const q = decodeURIComponent(m[1]);
+    input.value = q; document.getElementById("clear").hidden = false;
+    renderResults(q); wire();
+  }
+});
+</script>
+</body>
+</html>

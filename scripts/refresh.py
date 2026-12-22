@@ -17,6 +17,7 @@ HotelDesk — جمع بيانات فنادق (تليفون / موقع / إيمي
   python3 scripts/refresh.py --from-queue       # يستهلك data/queue.json
 """
 import argparse
+import base64
 import datetime
 import json
 import os
@@ -33,7 +34,7 @@ except ImportError:
     raise
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA = os.path.join(ROOT, "data", "hotels.json")
+DATA = os.environ.get("HOTELDESK_DATA") or os.path.join(ROOT, "data", "hotels.json")
 QUEUE = os.path.join(ROOT, "data", "queue.json")
 TODAY = datetime.date.today().isoformat()
 
@@ -238,13 +239,61 @@ def wikidata_facts(name, city=""):
 
 
 # ---------------------------------------------------------------- site scrape
-def collect_emails(html, base_url, hotel_name, site_host):
+PAGE_HINTS = ("contact", "contact-us", "contactus", "contact_us", "reserv", "booking", "book-now",
+              "meeting", "event", "about", "legal", "imprint", "privacy", "get-in-touch",
+              "reach-us", "find-us", "locations", "اتصل", "تواصل", "عن-الفندق")
+CONTACT_PATHS = ("/contact", "/contact-us", "/en/contact", "/en/contact-us",
+                 "/reservations", "/about", "/about-us", "/meetings", "/events")
+
+OBF_AT = re.compile(r"\s*[\[\(\{<]\s*(?:at|@|&#64;|&commat;)\s*[\]\)\}>]\s*", re.I)
+OBF_DOT = re.compile(r"\s*[\[\(\{<]\s*(?:dot|&#46;|&period;)\s*[\]\)\}>]\s*", re.I)
+
+
+def deobfuscate(html):
+    """يفك الإيميلات المتحايلة: name [at] domain [dot] com · name(at)domain(dot)com."""
+    import html as htmlmod
+    txt = htmlmod.unescape(html)
+    txt = OBF_AT.sub("@", txt)
+    txt = OBF_DOT.sub(".", txt)
+    return txt
+
+
+def jsonld_emails(html):
+    """إيميلات من JSON-LD (schema.org) ومن itemprop="email"."""
+    out = []
+    for m in re.finditer(r'<script[^>]+application/ld\+json[^>]*>(.*?)</script>', html, re.S | re.I):
+        raw = m.group(1).strip()
+        try:
+            data = json.loads(raw)
+        except Exception:
+            continue
+        stack = [data]
+        while stack:
+            cur = stack.pop()
+            if isinstance(cur, dict):
+                for k, v in cur.items():
+                    if k.lower() in ("email", "e-mail") and isinstance(v, str):
+                        out.append(v.replace("mailto:", "").strip())
+                    else:
+                        stack.append(v)
+            elif isinstance(cur, list):
+                stack.extend(cur)
+    for m in re.finditer(r'itemprop=["\']email["\'][^>]*content=["\']([^"\']+)', html, re.I):
+        out.append(m.group(1).strip())
+    return out
+
+
+def collect_emails(html, page_url, hotel_name, site_host):
+    """كل إيميلات صفحة واحدة. كل إيميل مسجّل معاه الصفحة اللي اتلقط منها بالظبط."""
     found = {}
     for m in MAILTO_RE.findall(html):
         m = urllib.parse.unquote(m).split("?")[0].strip()
         if EMAIL_RE.fullmatch(m):
             found.setdefault(m.lower(), "mailto")
-    for m in EMAIL_RE.findall(html):
+    for m in jsonld_emails(html):
+        if EMAIL_RE.fullmatch(m):
+            found.setdefault(m.lower(), "jsonld")
+    for m in EMAIL_RE.findall(deobfuscate(html)):
         found.setdefault(m.lower(), "text")
     out = []
     for addr, how in found.items():
@@ -265,7 +314,8 @@ def collect_emails(html, base_url, hotel_name, site_host):
             "address": addr, "dept": key, "dept_ar": ar,
             "on_site_domain": on_site,
             "confidence": "high" if on_site else "low",
-            "source": base_url, "how": how,
+            "source": page_url, "found_on": page_url, "how": how,
+            "source_type": "hotel-site",
         })
     return out
 
@@ -289,33 +339,78 @@ def rank_emails(emails, hotel_name):
 
     emails.sort(key=score)
     keep = [e for e in emails if e["dept"] != "legal"]
-    return keep[:8]
+    return keep[:12]
 
 
-def find_contact_links(html, base_url, limit=2):
-    links, seen = [], set()
+def discover_pages(html, base_url, limit=8):
+    """لينكات صفحات التواصل/الحجز/الاجتماعات/القانونية من صفحة الفندق."""
     base_host = registrable(urllib.parse.urlparse(base_url).netloc)
+    found, seen = [], {base_url}
     for m in re.finditer(r'href=["\']([^"\']+)["\']', html, re.I):
         href = m.group(1)
         if href.startswith(("mailto:", "tel:", "javascript:", "#")):
             continue
         u = urllib.parse.urljoin(base_url, href)
-        if registrable(urllib.parse.urlparse(u).netloc) != base_host:
+        p = urllib.parse.urlparse(u)
+        if registrable(p.netloc) != base_host:
             continue
-        path = urllib.parse.urlparse(u).path.lower()
-        if any(h in path for h in CONTACT_HINTS) and u not in seen:
-            seen.add(u)
-            links.append(u)
-        if len(links) >= limit:
+        path = (p.path or "/").lower()
+        if not any(h in path for h in PAGE_HINTS):
+            continue
+        u = u.split("#")[0]
+        if u in seen:
+            continue
+        seen.add(u)
+        found.append(u)
+        if len(found) >= limit:
             break
-    for guess in ("/contact", "/contact-us", "/en/contact"):
-        if len(links) >= limit:
+    return found
+
+
+
+# صفحات التواصل الرسمية للسلاسل (بنتحقق إنها بتفتح 200 قبل ما نحطها)
+CHAIN_CONTACTS = {
+    "hilton.com": ["https://www.hilton.com/en/support/"],
+    "marriott.com": ["https://www.marriott.com/about/contact-us.mi"],
+    "ritzcarlton.com": ["https://www.ritzcarlton.com/en/contact-us"],
+    "ihg.com": ["https://www.ihg.com/customer-care"],
+    "accor.com": ["https://all.accor.com/customer-care/index.en.shtml"],
+    "fourseasons.com": ["https://www.fourseasons.com/contact_us/"],
+    "kempinski.com": ["https://www.kempinski.com/en/contact-us"],
+    "steigenberger.com": ["https://www.steigenberger.com/en/contact"],
+    "hyatt.com": ["https://www.hyatt.com/contact-us"],
+    "radissonhotels.com": ["https://www.radissonhotels.com/en-us/contact-us"],
+    "wyndhamhotels.com": ["https://www.wyndhamhotels.com/contact-us"],
+    "rotana.com": ["https://www.rotana.com/contact-us"],
+    "sonesta.com": ["https://www.sonesta.com/contact-us"],
+    "melia.com": ["https://www.melia.com/en/contact"],
+    "nh-hotels.com": ["https://www.nh-hotels.com/contact"],
+}
+
+
+def chain_contact(host):
+    """صفحة التواصل الرسمية للشبكة — بس لو فتحت فعلاً (200)."""
+    for cand in CHAIN_CONTACTS.get(registrable(host), []):
+        st, _, final = http_get(cand, timeout=15, tries=1)
+        if st == 200:
+            return final
+    return ""
+
+
+def pdf_links(html, base_url, limit=2):
+    """ملفات الـ fact sheet / brochure اللي عليها إيميل الفندق غالبًا."""
+    out, seen = [], set()
+    for m in re.finditer(r'href=["\']([^"\']+\.pdf[^"\']*)["\']', html, re.I):
+        u = urllib.parse.urljoin(base_url, m.group(1))
+        if u in seen:
+            continue
+        seen.add(u)
+        low = u.lower()
+        if any(k in low for k in ("fact", "sheet", "contact", "propert", "brochure", "meeting", "event")):
+            out.append(u)
+        if len(out) >= limit:
             break
-        u = urllib.parse.urljoin(base_url, guess)
-        if u not in seen:
-            seen.add(u)
-            links.append(u)
-    return links
+    return out
 
 
 def resolve_site(url):
@@ -352,66 +447,319 @@ def jina_text(url):
     return ""
 
 
+def crawl_site(site, row, tried, pages, max_pages=9):
+    """يمشي على موقع الفندق: الصفحة نفسها + صفحات التواصل/الحجز/الاجتماعات/القانونية،
+    وكمان صفحة التواصل الرئيسية للشبكة لو الفندق جوه دومين سلسلة."""
+    st, html, final = resolve_site(site)
+    emails, phones, contact_url = [], [], ""
+    host = urllib.parse.urlparse(final).netloc
+
+    if st == 200 and len(html) > 400:
+        tried.append(final)
+        pages.append(final)
+        emails += collect_emails(html, final, row.get("name", ""), host)
+        phones += [clean_phone(x) for x in TEL_RE.findall(html)]
+
+        queue = discover_pages(html, final, limit=max_pages - 2)
+        # مسارات متوقعة لو الصفحة الرئيسية مش فيها لينكات واضحة
+        if len(queue) < 2:
+            queue += [urllib.parse.urljoin(final, p) for p in CONTACT_PATHS[:5]]
+        # صفحة التواصل الرئيسية للشبكة (لو الفندق جوه دومين سلسلة ومساره أعمق من مستوى)
+        segs = [s for s in urllib.parse.urlparse(final).path.split("/") if s]
+        if len(segs) >= 2:
+            root = f"{urllib.parse.urlparse(final).scheme}://{registrable(host)}"
+            queue += [root + p for p in ("/contact", "/contact-us", "/en/contact", "/contactus")]
+
+        done = {final.rstrip("/")}
+        for link in queue:
+            if len(pages) >= max_pages:
+                break
+            key = link.split("#")[0].rstrip("/")
+            if key in done:
+                continue
+            done.add(key)
+            time.sleep(0.8)
+            st2, h2, f2 = http_get(link, timeout=15, tries=1)
+            if st2 == 200 and len(h2) > 300:
+                tried.append(f2)
+                pages.append(f2)
+                if any(h in (urllib.parse.urlparse(f2).path or "").lower() for h in ("contact", "اتصل", "تواصل")) and not contact_url:
+                    contact_url = f2
+                emails += collect_emails(h2, f2, row.get("name", ""), urllib.parse.urlparse(f2).netloc)
+                phones += [clean_phone(x) for x in TEL_RE.findall(h2)][:2]
+            else:
+                tried.append(f"{link} ({st2})")
+
+        if not contact_url:
+            for u in pages:
+                if any(h in (urllib.parse.urlparse(u).path or "").lower() for h in ("contact", "اتصل", "تواصل")):
+                    contact_url = u
+                    break
+
+        # ملفات fact sheet / brochure
+        for pdf in pdf_links(html, final):
+            txt = jina_text(pdf)
+            tried.append(pdf)
+            if txt:
+                emails += collect_emails(txt, pdf, row.get("name", ""), urllib.parse.urlparse(pdf).netloc)
+
+        # صفحات السلاسل بتترسم بالجافاسكريبت: قارئ عام بيرجّع النص بعد الرسم
+        if not emails:
+            for u in [final] + ([contact_url] if contact_url else []):
+                txt = jina_text(u)
+                if txt:
+                    tried.append(JINA + u)
+                    emails += collect_emails(txt, u, row.get("name", ""), urllib.parse.urlparse(u).netloc)
+
+        if not contact_url:
+            contact_url = chain_contact(urllib.parse.urlparse(final).netloc)
+    elif st in (401, 403, 429) or st == "ERR":
+        # الموقع بيرفض الطلبات الآلية: نجرّب قارئ عام على الصفحة وعلى صفحات التواصل المتوقعة
+        for u in [site] + [urllib.parse.urljoin(site, p) for p in ("/contact", "/contact-us")]:
+            txt = jina_text(u)
+            if not txt:
+                tried.append(f"{u} (blocked)")
+                continue
+            tried.append(JINA + u)
+            pages.append(u)
+            emails += collect_emails(txt, u, row.get("name", ""), urllib.parse.urlparse(u).netloc)
+            phones += [clean_phone(x) for x in TEL_RE.findall(txt)]
+            if "/contact" in u and not contact_url:
+                contact_url = u
+    else:
+        return {"status": "error", "note": f"الموقع رد {st}", "emails": [], "phones": [],
+                "tried": tried, "pages": pages, "contact_url": ""}
+
+    if not contact_url:
+        contact_url = chain_contact(urllib.parse.urlparse(final).netloc)
+    return {"emails": emails, "phones": [p for p in dict.fromkeys(phones) if p],
+            "tried": list(dict.fromkeys(tried)), "pages": list(dict.fromkeys(pages)),
+            "contact_url": contact_url}
+
+
 def scrape_hotel(row):
     site = row.get("website")
     if not site:
-        return {"status": "no_website", "note": "مفيش موقع معروف للفندق", "emails": [], "phones": [], "tried": []}
+        return {"status": "no_website", "note": "مفيش موقع معروف للفندق", "emails": [], "phones": [],
+                "tried": [], "pages": [], "contact_url": ""}
 
-    st, html, final = resolve_site(site)
-    tried = [final if st == 200 else site]
-    emails, phones = [], []
+    tried, pages = [], []
+    res = crawl_site(site, row, tried, pages)
+    if res.get("status") == "error":
+        return res
 
-    if st == 200 and len(html) > 400:
-        host = urllib.parse.urlparse(final).netloc
-        emails = collect_emails(html, final, row.get("name", ""), host)
-        phones = [clean_phone(x) for x in TEL_RE.findall(html)]
-        for link in find_contact_links(html, final, limit=2):
-            if link.rstrip("/") == final.rstrip("/"):
-                continue
-            time.sleep(1.0)
-            st2, h2, f2 = http_get(link)
-            tried.append(f2 if st2 == 200 else link)
-            if st2 == 200 and len(h2) > 300:
-                emails += collect_emails(h2, f2, row.get("name", ""), urllib.parse.urlparse(f2).netloc)
-                phones += [clean_phone(x) for x in TEL_RE.findall(h2)][:2]
-    elif st in (401, 403, 429) or st == "ERR":
-        txt = jina_text(site)
-        if txt:
-            tried.append(JINA + site)
-            host = urllib.parse.urlparse(site).netloc
-            emails = collect_emails(txt, site, row.get("name", ""), host)
-            phones = [clean_phone(x) for x in TEL_RE.findall(txt)]
-        if not emails:
-            return {"status": "blocked", "note": f"الموقع رفض الوصول ({st}) ومفيش إيميل منشور",
-                    "emails": [], "phones": [p for p in phones if p], "tried": tried}
-    else:
-        return {"status": "error", "note": f"الموقع رد {st}", "emails": [], "phones": [], "tried": tried}
+    emails, phones = res["emails"], res["phones"]
+    sr = search_pass(row, tried)
+    emails += sr["emails"]
+    if sr["social"]:
+        row["social_links"] = list(dict.fromkeys((row.get("social_links") or []) + sr["social"]))
+
+    if not emails and not phones:
+        if pages:
+            return {"status": "no_email",
+                    "note": f"اتفحصت {len(pages)} صفحة على الموقع ومفيش إيميل منشور",
+                    "emails": [], "phones": [], "tried": tried, "pages": pages,
+                    "contact_url": res.get("contact_url") or chain_contact(urllib.parse.urlparse(site).netloc)}
+        if any("blocked" in t for t in tried):
+            cc = res.get("contact_url") or chain_contact(urllib.parse.urlparse(site).netloc)
+            return {"status": "blocked", "note": "الموقع رفض الوصول ومفيش إيميل منشور نقدر نقراه",
+                    "emails": [], "phones": [], "tried": tried, "pages": pages,
+                    "contact_url": cc}
+        return {"status": "error", "note": "الصفحات اتفتحت بس مفيش محتوى مقروء",
+                "emails": [], "phones": [], "tried": tried, "pages": pages,
+                "contact_url": res.get("contact_url", "")}
 
     uniq = {}
     for e in emails:
         uniq.setdefault(e["address"], e)
     all_found = list(uniq.values())
     tokens = set(name_tokens(row.get("name", ""))) | set(norm(row.get("city", "")).split())
-    matched = [e for e in all_found if property_match(e["address"].split("@")[0], tokens)]
-    if matched:
-        ignored = len(all_found) - len(matched)
-        for e in matched:
-            e["confidence"] = "high"   # منشور على صفحة الفندق نفسه ومطابق لاسمه
-        emails = rank_emails(matched, row.get("name", ""))
-    else:
-        ignored = max(0, len(all_found) - 2)
-        emails = rank_emails(all_found, row.get("name", ""))[:2]
+    site_reg = registrable(urllib.parse.urlparse(site).netloc)
+
+    def belongs(e):
+        """الإيميل بتاع الفندق ده؟ لازم إما يطابق اسمه، أو يكون على دومين موقعه نفسه.
+        مفيش تخمين: أي إيميل مش واحد من الاتنين بيتشال."""
+        local = e["address"].split("@")[0]
+        if property_match(local, tokens):
+            return True
+        if registrable(e["address"].split("@")[-1]) == site_reg:
+            return True
+        # كود الفندق الرقمي اللي في لينك موقعه (h5307 على /hotel/5307/) يعتبر تابع له
+        codes = [c for c in re.findall(r"\d{3,}", urllib.parse.urlparse(site).path) if c]
+        return any(c in local for c in codes)
+
+    keepers = [e for e in all_found if belongs(e)]
+    ignored = len(all_found) - len(keepers)
+    for e in keepers:
+        same_domain = registrable(e["address"].split("@")[-1]) == site_reg
+        e["confidence"] = "high" if (same_domain and e.get("source_type", "hotel-site") == "hotel-site") else "low"
+    emails = rank_emails(keepers, row.get("name", ""))
     if emails:
-        note = f"اتجاهل {ignored} إيميل على نفس الموقع بتاع فنادق/إدارات تانية (مش للفندق ده)" if ignored else ""
+        parts = [f"اتفحصت {len(pages)} صفحة على الموقع"]
+        if ignored:
+            parts.append(f"واتجاهل {ignored} إيميل مش تابع للفندق ده")
+        note = "، ".join(parts)
     else:
-        note = "الموقع اتفتح بس مفيش إيميل منشور عليه (غالبًا بيستخدم فورم)"
+        note = "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم)"
     return {
         "status": "ok" if emails else "no_email",
         "emails": emails,
-        "phones": [p for p in dict.fromkeys(phones) if p],
+        "phones": phones,
         "tried": tried,
+        "pages": pages,
+        "contact_url": res.get("contact_url", ""),
         "note": note,
     }
+
+
+
+# ---------------------------------------------------------------- بحث عام (بدون تسجيل دخول)
+DDG = "https://html.duckduckgo.com/html/"
+SOCIAL_HOSTS = ("facebook.com", "instagram.com", "linkedin.com", "x.com", "twitter.com",
+                "tiktok.com", "youtube.com")
+LOGIN_WALLED = set(SOCIAL_HOSTS) | {"tripadvisor.com", "booking.com", "expedia.com"}
+
+
+def strip_tags(s):
+    s = re.sub(r"<[^>]+>", " ", s or "")
+    s = re.sub(r"\s+", " ", s)
+    return s.strip()
+
+
+def ddg_decode(u):
+    if u.startswith("//"):
+        u = "https:" + u
+    p = urllib.parse.urlparse(u)
+    if "duckduckgo.com" in p.netloc and p.path.startswith("/l/"):
+        q = urllib.parse.parse_qs(p.query)
+        if q.get("uddg"):
+            return q["uddg"][0]
+    return u
+
+
+def bing_decode(u):
+    """يفك لينك إعادة التوجيه بتاع Bing (bing.com/ck/a?u=a1<base64>)."""
+    p = urllib.parse.urlparse(u)
+    if "bing.com" in p.netloc and p.path.startswith("/ck/"):
+        raw = (urllib.parse.parse_qs(p.query).get("u") or [""])[0]
+        if raw.startswith("a1"):
+            raw = raw[2:]
+        raw += "=" * (-len(raw) % 4)
+        try:
+            return base64.urlsafe_b64decode(raw).decode("utf-8", "ignore")
+        except Exception:  # noqa: BLE001
+            return u
+    return u
+
+
+def bing(query, limit=8):
+    """نتايج بحث عام من Bing (HTML عادي، من غير أي مفتاح أو تسجيل دخول)."""
+    import html as htmlmod
+    try:
+        r = requests.get("https://www.bing.com/search",
+                         params={"q": query, "setlang": "en", "count": 20},
+                         headers=HEADERS, timeout=25)
+        if r.status_code != 200:
+            return []
+        html = r.text
+    except Exception:  # noqa: BLE001
+        return []
+    out = []
+    for block in html.split('<li class="b_algo"')[1:]:
+        a = re.search(r'<h2[^>]*>\s*<a[^>]+href="([^"]+)"', block)
+        if not a:
+            continue
+        u = bing_decode(htmlmod.unescape(a.group(1)))
+        if not u.startswith("http") or "bing.com" in u:
+            continue
+        if "SERP." in block[:60]:
+            block = block.split(">", 1)[-1]
+        snip = strip_tags(re.sub(r"<h2.*?</h2>", " ", block, flags=re.S))[:700]
+        out.append({"url": u, "snippet": snip})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def ddg(query, limit=8):
+    """نتايج بحث عام (HTML). مفيش أي تسجيل دخول ولا API key."""
+    try:
+        r = requests.post(DDG, data={"q": query, "kl": "wt-wt"}, headers=HEADERS, timeout=25)
+        if r.status_code != 200:
+            return []
+        html = r.text
+    except Exception:  # noqa: BLE001
+        return []
+    links = []
+    for m in re.finditer(r'<a[^>]+class="result__a"[^>]+href="([^"]+)"', html, re.I):
+        u = ddg_decode(urllib.parse.unquote(m.group(1)))
+        if u.startswith("http") and u not in links:
+            links.append(u)
+    snippets = [strip_tags(x) for x in re.findall(r'class="result__snippet"[^>]*>(.*?)</a>', html, re.S)]
+    return [{"url": u, "snippet": snippets[i] if i < len(snippets) else ""} for i, u in enumerate(links[:limit])]
+
+
+def search_pass(row, tried):
+    """بحث عام عن إيميلات الفندق + صفحاته الاجتماعية العامة.
+    بنقرا اللي ظاهر في نتيجة البحث أو صفحة عامة مش محتاجة تسجيل دخول — ومفيش أي دخول أو تجاوز لجدار تسجيل."""
+    name = row.get("name", "")
+    city = row.get("city", "")
+    out_emails, social, seen = [], [], set()
+
+    queries = [
+        (f'"{name}" {city} email contact'.strip(), "general"),
+        (f'"{name}" site:facebook.com', "facebook"),
+        (f'"{name}" site:instagram.com', "instagram"),
+    ]
+    fetched = 0
+    for q, kind in queries:
+        res = bing(q, limit=8)
+        if not res:
+            res = ddg(q, limit=8)
+        tried.append(f"بحث عام: {q}")
+        time.sleep(1.2)
+        for item in res:
+            u, snip = item["url"], item["snippet"]
+            host = registrable(urllib.parse.urlparse(u).netloc)
+            if kind != "general":
+                if kind in host and u not in social:
+                    social.append(u)
+                src_type = f"{kind}-snippet"
+            else:
+                src_type = "search-snippet"
+            # إيميلات ظاهرة في نص نتيجة البحث
+            for addr in EMAIL_RE.findall(deobfuscate(snip)):
+                addr = addr.lower().strip(".,;")
+                if not EMAIL_RE.fullmatch(addr) or addr in seen:
+                    continue
+                local, _, dom = addr.partition("@")
+                if dom in JUNK_DOMAINS or registrable(dom) in JUNK_DOMAINS:
+                    continue
+                if len(local) < 3 or local in JUNK_LOCAL:
+                    continue
+                seen.add(addr)
+                key, ar = dept_of(local)
+                out_emails.append({
+                    "address": addr, "dept": key, "dept_ar": ar,
+                    "on_site_domain": registrable(dom) == registrable(urllib.parse.urlparse(row.get("website") or "").netloc or "x"),
+                    "confidence": "low", "source": u, "found_on": u,
+                    "source_type": src_type, "how": "search",
+                })
+            # صفحة عامة (مش منصة محتاجة تسجيل) فيها تفاصيل تواصل
+            if kind == "general" and fetched < 2 and host not in LOGIN_WALLED and registrable(host) != registrable(urllib.parse.urlparse(row.get("website") or "").netloc or "x"):
+                st, html, final = http_get(u, timeout=15, tries=1)
+                fetched += 1
+                tried.append(final if st == 200 else f"{u} ({st})")
+                if st == 200 and len(html) > 300:
+                    for e in collect_emails(html, final, name, urllib.parse.urlparse(final).netloc):
+                        if e["address"] in seen:
+                            continue
+                        seen.add(e["address"])
+                        e["confidence"] = "low"
+                        e["source_type"] = "search-page"
+                        out_emails.append(e)
+                time.sleep(0.8)
+    return {"emails": out_emails, "social": social}
 
 
 # ---------------------------------------------------------------- records
@@ -482,6 +830,10 @@ def enrich(row, verbose=True):
     row["last_attempt_at"] = TODAY
     if res.get("tried"):
         row["sources"] = list(dict.fromkeys(row.get("sources", []) + res["tried"]))
+    if res.get("pages"):
+        row["pages_checked"] = res["pages"]
+    if res.get("contact_url"):
+        row["contact_url"] = res["contact_url"]
     if res["status"] in ("ok", "no_email"):
         row["checked_at"] = TODAY
         row["status"] = res["status"]
