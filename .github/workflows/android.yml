@@ -26,8 +26,19 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: تجهيز Android SDK
-        uses: android-actions/setup-android@v3
+      - name: تجهيز Android SDK (الموجود على الـ runner)
+        run: |
+          set -e
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "SDK=$SDK"
+          SM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          echo "sdkmanager=$SM"
+          yes | "$SM" --licenses > /dev/null 2>&1 || true
+          if [ ! -d "$SDK/platforms/android-34" ]; then "$SM" "platforms;android-34" > /dev/null; fi
+          if [ ! -d "$SDK/build-tools/34.0.0" ]; then "$SM" "build-tools;34.0.0" > /dev/null; fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          ls "$SDK/platforms" "$SDK/build-tools"
 
       - name: نسخ ملفات الموقع جوه التطبيق
         run: |
@@ -47,6 +58,7 @@ jobs:
 
       - name: فحص الـ APK قبل الرفع
         run: |
+          set -e
           APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
           echo "APK: $APK"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
