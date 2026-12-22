@@ -58,7 +58,13 @@ JUNK_LOCAL = {"your", "yourname", "name", "email", "user", "username", "test", "
 # عناوين إدارية/مؤسسية مش بتاعة الفندق نفسه — مبتتحسبش كإيميل تواصل للفندق
 CORPORATE_LOCAL = {"privacy", "dataprivacy", "data.privacy", "dpo", "legal", "abuse", "webmaster",
                    "press", "media", "careers", "jobs", "hr", "investor", "investors", "sustainability",
-                   "globalcommunications", "groupwebsite", "corporate", "unsubscribe", "newsletter"}
+                   "globalcommunications", "groupwebsite", "corporate", "unsubscribe", "newsletter",
+                   "communications", "corpcomm", "newsroom", "dataprotection", "gdpr", "compliance",
+                   "ethics", "recruitment", "security"}
+# مقطع في العنوان نفسه بيقول إنه عنوان مركزي للشبكة مش للفندق (reservations.corporate@، pr.group@)
+CORPORATE_SEGMENTS = {"corporate", "corp", "group", "global", "groupwebsite", "globalcommunications",
+                      "central", "hq", "headoffice", "headquarters", "worldwide", "corporateoffice",
+                      "intl", "international", "sharedservices"}
 ASSET_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".css", ".js", ".ico", ".woff", ".woff2", ".ttf")
 
 HOTEL_TYPES = {"hotel", "resort", "guest_house", "motel", "hostel", "apartment", "chalet"}
@@ -68,17 +74,33 @@ STOP_TOKENS = {
     "sharm", "el", "al", "an", "of", "at", "city", "garden", "golf", "cours",
 }
 
+# كل قسم: (المفتاح، الاسم بالعربي، التصنيف، الكلمات اللي بتدل عليه)
+# التصنيف: operational = مفيد لشغل الحجوزات · other = مش تشغيلي ومش إداري · non_operational = إداري/مؤسسي
+OPERATIONAL = "operational"
+OTHER = "other"
+NON_OPERATIONAL = "non_operational"
+
 DEPTS = [
-    ("reservations", "حجوزات", ("reservation", "reservations", "reserva", "booking", "bookings", "rez", "rezev", "book")),
-    ("front_office", "استقبال", ("frontoffice", "front.office", "front-office", "reception", "frontdesk", "front.desk", "fo")),
-    ("sales_events", "مبيعات وفعاليات", ("sales", "events", "event", "meetings", "meeting", "groups", "group", "banquet", "mice", "wedding", "conference")),
-    ("revenue", "إيرادات", ("revenue", "rms", "yield", "ecommerce")),
-    ("management", "إدارة", ("gm", "manager", "management", "director", "md", "ceo", "office")),
-    ("info", "عام", ("info", "hello", "contact", "contactus", "general", "mail", "hotel", "enquiries", "inquiries", "inquiry", "ask")),
-    ("hr", "وظائف", ("hr", "jobs", "career", "careers", "recruitment", "recruiting")),
-    ("legal", "قانوني/خصوصية", ("privacy", "dpo", "legal", "gdpr", "compliance", "abuse", "security", "breach")),
-    ("marketing", "تسويق", ("marketing", "pr", "press", "media", "social", "digital", "crm")),
+    ("reservations", "حجوزات", OPERATIONAL,
+     ("reservation", "reservations", "reserva", "booking", "bookings", "rez", "rezev", "book")),
+    ("front_office", "استقبال", OPERATIONAL,
+     ("frontoffice", "front.office", "front-office", "reception", "frontdesk", "front.desk", "fo")),
+    ("meetings_groups", "اجتماعات ومجموعات", OPERATIONAL,
+     ("meetings", "meeting", "groups", "group", "banquet", "mice", "events", "event", "wedding",
+      "conference", "sales")),
+    ("revenue", "إيرادات", OPERATIONAL, ("revenue", "rms", "yield", "ecommerce")),
+    ("info", "عام", OPERATIONAL,
+     ("info", "hello", "contact", "contactus", "general", "enquiries", "inquiries", "inquiry", "ask")),
+    ("management", "إدارة", OTHER, ("gm", "manager", "management", "director", "md", "ceo", "office")),
+    ("hr", "وظائف", NON_OPERATIONAL, ("hr", "jobs", "career", "careers", "recruitment", "recruiting")),
+    ("legal", "قانوني/خصوصية", NON_OPERATIONAL,
+     ("privacy", "dpo", "legal", "gdpr", "compliance", "abuse", "security", "breach")),
+    ("comms", "تسويق وعلاقات عامة", NON_OPERATIONAL,
+     ("marketing", "pr", "press", "media", "social", "digital", "crm", "communications", "corpcomm",
+      "webmaster", "globalcommunications", "groupwebsite", "newsroom", "investor", "investors",
+      "sustainability", "dataprotection")),
 ]
+CLASS_AR = {OPERATIONAL: "تشغيلي", OTHER: "أخرى", NON_OPERATIONAL: "إداري"}
 CONTACT_HINTS = ("contact", "contact-us", "contactus", "contact_us", "about", "about-us", "reach",
                  "get-in-touch", "find-us", "location", "اتصل", "تواصل", "عن-الفندق")
 
@@ -114,15 +136,159 @@ def property_match(local, tokens):
     return any(t in l for t in tokens if len(t) >= 4)
 
 
-def dept_of(local):
+# ------------------------------------------------------- هوية الفندق (مش فندق تاني على نفس الدومين)
+GENERIC_PATH_SEGS = {"hotel", "hotels", "index", "home", "hoteldetail", "overview", "about", "about-us",
+                     "contact", "contact-us", "contactus", "rooms", "reservations", "en", "ar", "de", "fr",
+                     "es", "it", "ru", "zh", "ja", "pt", "nl", "tr", "www"}
+CODE_RE = re.compile(r"(?<!\d)(\d{3,6})(?!\d)")
+
+
+def norm_code(c):
+    c = str(c).lstrip("0")
+    return c or "0"
+
+
+def property_codes(site_url):
+    """كود الفندق اللي في مسار موقعه: all.accor.com/hotel/1070/ ← 1070، /hotel/0502/ ← 0502."""
+    path = urllib.parse.unquote(urllib.parse.urlparse(site_url or "").path or "")
+    return set(CODE_RE.findall(path))
+
+
+def identity_tokens(row):
+    """كلمات بتعرّف الفندق بعينه: اسمه (بدون الكلمات العامة) + مدينته."""
+    toks = name_tokens(row.get("name", ""))
+    city = [t for t in norm(row.get("city", "")).split() if len(t) >= 4]
+    return toks, city
+
+
+def tail_tokens(row):
+    """آخر كلمتين مميزتين في الاسم — دي اللي بتفرّق الفندق عن باقي فنادق نفس السلسلة."""
+    toks, _ = identity_tokens(row)
+    return toks[-2:] if len(toks) >= 2 else toks
+
+
+def page_title(html):
+    m = re.search(r"<title[^>]*>(.*?)</title>", html or "", re.S | re.I)
+    return strip_tags(m.group(1))[:300] if m else ""
+
+
+def page_headings(html):
+    out = []
+    for m in re.finditer(r"<h1[^>]*>(.*?)</h1>", html or "", re.S | re.I):
+        out.append(strip_tags(m.group(1)))
+        if len(out) >= 3:
+            break
+    return " ".join(out)[:400]
+
+
+def name_on_page(html, row):
+    """اسم الفندق نفسه مكتوب على الصفحة؟ لازم الكلمات المميزة كلها، مش اسم البراند بس.
+    بنبص على العنوان والعناوين الكبيرة بس — صفحة بتعدّ فنادق في نصها مش صفحة الفندق."""
+    tail = tail_tokens(row)
+    if not tail:
+        return False
+    txt = norm(page_title(html) + " " + page_headings(html))
+    if not all(t in txt for t in tail):
+        return False
+    if len(tail) == 1:
+        _, city = identity_tokens(row)
+        return any(c in txt for c in city) if city else False
+    return True
+
+
+def is_property_page(page_url, page_html, row, codes, site_url):
+    """الصفحة اللي الإيميل اتلقط منها هي صفحة الفندق ده بنفسه؟
+    الدليل: كود الفندق في المسار · سلج الفندق في المسار · الصفحة جوه مسار موقعه ·
+    أو اسمه (كلماته المميزة) مكتوب عليها. أي دليل إن الصفحة لفندق تاني = رفض."""
+    p = urllib.parse.urlparse(page_url or "")
+    path = urllib.parse.unquote(p.path or "").lower()
+    norm_codes = {norm_code(c) for c in codes}
+    if norm_codes:
+        page_codes = {norm_code(c) for c in CODE_RE.findall(path)}
+        if page_codes & norm_codes:
+            return True, "كود الفندق في الرابط"
+        if page_codes:
+            return False, "كود فندق تاني في الرابط"
+    tail = tail_tokens(row)
+    if tail and all(t in path for t in tail):
+        return True, "سلج الفندق في الرابط"
+    sp = urllib.parse.unquote(urllib.parse.urlparse(site_url or "").path or "").lower().rstrip("/")
+    if sp and path.rstrip("/").startswith(sp):
+        return True, "صفحة جوه مسار موقع الفندق"
+    if page_html and name_on_page(page_html, row):
+        return True, "اسم الفندق على الصفحة"
+    return False, "مش صفحة الفندق"
+
+
+def is_multi_property(site_url, codes):
+    """الدومين ده فيه أكتر من فندق؟ (ساعتها العنوان من غير علامة الفندق يبقى عنوان مركزي)."""
+    if codes:
+        return True
+    segs = [s for s in (urllib.parse.urlparse(site_url or "").path or "").lower().split("/") if s]
+    real = [s for s in segs if s not in GENERIC_PATH_SEGS and not re.fullmatch(r"[a-z]{2}(-[a-z]{2})?", s)]
+    return len(real) >= 1
+
+
+def property_marker(local, row, codes):
+    """العنوان نفسه فيه علامة على الفندق ده؟ code = كوده · property = كلمة مميزة/مدينة · brand = البراند بس."""
+    digits = re.sub(r"\D", "", local)
+    for c in codes:
+        nc = norm_code(c)
+        if nc and nc in digits:
+            return "code"
+    l = norm(local).replace(" ", "")
+    toks, city = identity_tokens(row)
+    if any(t in l for t in (set(tail_tokens(row)) | set(city)) if len(t) >= 4):
+        return "property"
+    if any(t in l for t in toks if len(t) >= 4):
+        return "brand"
+    return ""
+
+
+def address_belongs(addr, row, codes, site_url, site_reg, page_ok):
+    """الإيميل ده بتاع الفندق ده؟ القاعدة:
+    ١) مفيش عناوين إدارية ولا مركزية للشبكة.
+    ٢) لو العنوان نفسه فيه كود الفندق ← تابع له.
+    ٣) الصفحة اللي اتلقط منها لازم تكون صفحة الفندق نفسه (كود/سلج/اسم).
+    ٤) على دومين فيه أكتر من فندق: العنوان لازم يحمل علامة الفندق، وإلا فهو عنوان مركزي.
+    ٥) على دومين تاني: لازم يحمل كلمة مميزة من اسم الفندق، مش البراند بس."""
+    local, _, dom = addr.partition("@")
     l = local.lower()
-    for key, ar, words in DEPTS:
+    if l in CORPORATE_LOCAL or re.sub(r"[^a-z]", "", l) in CORPORATE_LOCAL:
+        return False, "عنوان إداري"
+    segs = {s for s in re.split(r"[._\-+]", l) if s}
+    if segs & CORPORATE_SEGMENTS:
+        return False, "عنوان مركزي للشبكة"
+    marker = property_marker(local, row, codes)
+    if marker == "code":
+        return True, "كود الفندق في العنوان"
+    if not page_ok:
+        return False, "الصفحة مش صفحة الفندق"
+    dom_reg = registrable(dom)
+    if dom_reg == site_reg:
+        if is_multi_property(site_url, codes) and not marker:
+            return False, "عنوان مركزي على دومين السلسلة"
+        return True, "على دومين الفندق"
+    if marker in ("code", "property"):
+        return True, "اسم الفندق في العنوان"
+    if marker == "brand" and not is_multi_property(site_url, codes):
+        return True, "على دومين الفندق"
+    return False, "بيتقال على فندق تاني"
+
+
+def dept_of(local):
+    """قسم الإيميل وتصنيفه: تشغيلي / أخرى / إداري."""
+    l = local.lower()
+    segs = [x for x in re.split(r"[._\-+]", l) if x]
+    for key, ar, cls, words in DEPTS:
         for w in words:
             if l == w or l.startswith(w + ".") or l.startswith(w + "_") or l.startswith(w + "-"):
-                return key, ar
+                return key, ar, cls
+            if w in segs:
+                return key, ar, cls
             if l.startswith(w) and len(l) - len(w) <= 3:
-                return key, ar
-    return "other", "أخرى"
+                return key, ar, cls
+    return "other", "أخرى", OTHER
 
 
 def clean_phone(p):
@@ -287,8 +453,11 @@ def jsonld_emails(html):
     return out
 
 
-def collect_emails(html, page_url, hotel_name, site_host):
-    """كل إيميلات صفحة واحدة. كل إيميل مسجّل معاه الصفحة اللي اتلقط منها بالظبط."""
+def collect_emails(html, page_url, row, site_host, codes=None, site_url=""):
+    """كل إيميلات صفحة واحدة. كل إيميل مسجّل معاه الصفحة اللي اتلقط منها بالظبط،
+    وهل الصفحة دي صفحة الفندق نفسه ولا لأ."""
+    codes = codes or set()
+    page_ok, page_why = is_property_page(page_url, html, row, codes, site_url)
     found = {}
     for m in MAILTO_RE.findall(html):
         m = urllib.parse.unquote(m).split("?")[0].strip()
@@ -312,38 +481,46 @@ def collect_emails(html, page_url, hotel_name, site_host):
             continue
         if re.search(r"u00[0-9a-f]{2}", local) or "\\u" in local or local.startswith("."):
             continue
-        key, ar = dept_of(local)
+        key, ar, cls = dept_of(local)
         on_site = registrable(dom) == registrable(site_host)
         out.append({
-            "address": addr, "dept": key, "dept_ar": ar,
+            "address": addr, "dept": key, "dept_ar": ar, "email_class": cls,
             "on_site_domain": on_site,
             "confidence": "high" if on_site else "low",
             "source": page_url, "found_on": page_url, "how": how,
             "source_type": "hotel-site",
+            "page_ok": page_ok, "page_why": page_why,
         })
     return out
 
 
+CLASS_ORDER = {OPERATIONAL: 0, OTHER: 1, NON_OPERATIONAL: 2}
+
+
 def rank_emails(emails, hotel_name):
+    """ترتيب: التشغيلي الأول، وبعده «أخرى»، والإداري في الآخر (بيظهر مطويًا في الواجهة)."""
     toks = set(name_tokens(hotel_name))
 
     def score(e):
         s = 0
+        if e.get("page_ok"):
+            s += 6
         if e["on_site_domain"]:
             s += 10
         if e["dept"] in ("reservations", "front_office", "info"):
-            s += 6
-        if e["dept"] in ("sales_events", "management"):
+            s += 4
+        if e["dept"] in ("meetings_groups", "revenue"):
             s += 2
-        if e["dept"] in ("legal", "hr", "marketing"):
-            s -= 3
         if toks & set(norm(e["address"].split("@")[0]).split()):
             s += 3
-        return -s
+        return s
 
-    emails.sort(key=score)
-    keep = [e for e in emails if e["dept"] != "legal"]
-    return keep[:12]
+    emails.sort(key=lambda e: (CLASS_ORDER.get(e.get("email_class"), 1), -score(e)))
+    ops = [e for e in emails if e.get("email_class") == OPERATIONAL]
+    rest = [e for e in emails if e.get("email_class") != OPERATIONAL]
+    non_op = [e for e in rest if e.get("email_class") == NON_OPERATIONAL][:6]
+    other = [e for e in rest if e.get("email_class") != NON_OPERATIONAL]
+    return (ops + other + non_op)[:14]
 
 
 def discover_pages(html, base_url, limit=8):
@@ -400,6 +577,93 @@ def chain_contact(host):
             return final
     return ""
 
+# دومينات مش بتاعة الفندق: منصات حجز/تجمعات/سوشيال — مش مصدر رسمي لموقع الفندق
+SITE_BLOCK_HOSTS = {
+    "booking.com", "expedia.com", "hotels.com", "agoda.com", "tripadvisor.com", "kayak.com",
+    "trivago.com", "priceline.com", "orbitz.com", "travelocity.com", "hotelscombined.com",
+    "google.com", "wikipedia.org", "wikidata.org", "facebook.com", "instagram.com", "twitter.com",
+    "x.com", "linkedin.com", "youtube.com", "tiktok.com", "yelp.com", "trip.com", "ctrip.com",
+    "hostelworld.com", "airbnb.com", "mapcarta.com", "zenhotels.com", "skyscanner.net",
+    "hrs.com", "despegar.com", "bing.com", "duckduckgo.com", "tripadvisor.co.uk",
+}
+
+
+SITE_TLDS = (".com", ".net", ".com.eg")
+
+
+def guess_site(row):
+    """لو البحث العام ماوصلش لحاجة: بنجرّب دومين متوقع من اسم الفندق نفسه
+    (pyramidsviewinn.com مثلاً)، ومش بنقبله غير لو الصفحة اتأكد إنها صفحة الفندق —
+    اسمه (كلماته المميزة) مكتوب عليها. مفيش موقع بيتحط من غير التحقق ده."""
+    toks, city_toks = identity_tokens(row)
+    if len(toks) < 2:
+        return ""
+    variants = []
+    for n in (len(toks), max(2, len(toks) - 1)):
+        base = "".join(toks[:n])
+        if base not in variants:
+            variants.append(base)
+    for base in variants:
+        for tld in SITE_TLDS:
+            for host in (f"www.{base}{tld}", f"{base}{tld}"):
+                url = "https://" + host + "/"
+                st, html, final = http_get(url, timeout=10, tries=1)
+                if st == 200 and len(html) > 800 and name_on_page(html, row):
+                    return final.split("#")[0]
+    return ""
+
+
+def find_official_site(row):
+    """للفنادق اللي مالهاش موقع في الخريطة ولا Wikidata: بندور على الموقع الرسمي في بحث
+    عام، وبنتحقق إن الصفحة بتاعة الفندق نفسه (كلماته المميزة مكتوبة عليها) قبل ما نعتبرها
+    موقعه. بيرجّع لينك الصفحة، أو سلسلة فاضية لو مفيش حاجة اتأكدت — مفيش تخمين."""
+    name = row.get("name", "")
+    city = row.get("city", "")
+    _, city_toks = identity_tokens(row)
+    tail = tail_tokens(row)
+    if not tail:
+        return ""
+    queries = [f'"{name}"', f'"{name}" {city}', f'{name} {city} hotel']
+    seen_hosts = set()
+    for q in queries:
+        results = bing(q, limit=10) or ddg(q, limit=10)
+        time.sleep(1.0)
+        for item in results:
+            u = (item.get("url") or "").split("#")[0]
+            p = urllib.parse.urlparse(u)
+            if p.scheme not in ("http", "https"):
+                continue
+            host = registrable(p.netloc)
+            if not host or host in SITE_BLOCK_HOSTS:
+                continue
+            # الدومين نفسه لازم يكون بتاع الفندق أو بتاع سلسلته — مش دليل فنادق ولا منصة حجز
+            flat_dom = re.sub(r"[^a-z0-9]+", "", host.lower())
+            toks, _ = identity_tokens(row)
+            dom_hits = {t for t in toks if len(t) >= 4 and t in flat_dom}
+            if not dom_hits:
+                continue
+            flat = re.sub(r"[^a-z0-9]+", "", (p.netloc + (p.path or "")).lower())
+            # على دومين سلسلة: المسار لازم يحمل حاجة من اسم الفندق أو مدينته
+            # (مش الصفحة الرئيسية للسلسلة) — والتحقق النهائي باسم الفندق على الصفحة
+            if not (dom_hits & set(tail)) and not any(t in flat for t in tail) \
+                    and not any(c in flat for c in city_toks):
+                continue
+            if host in seen_hosts:
+                continue
+            seen_hosts.add(host)
+            st, html, final = http_get(u, timeout=15, tries=1)
+            if st == 200 and len(html) > 800 and name_on_page(html, row):
+                # الصفحة اللي وصلنا لها لازم تفضل صفحة الفندق (مش تحويل لبوابة عامة)
+                fp = urllib.parse.urlparse(final)
+                fflat = re.sub(r"[^a-z0-9]+", "", (fp.netloc + (fp.path or "")).lower())
+                if all(t in fflat for t in tail) or name_on_page(html, row):
+                    return final.split("#")[0]
+            elif st in (401, 403, 429):
+                txt = jina_text(u)
+                if txt and len(txt) > 800 and name_on_page(txt, row):
+                    return u
+    return ""
+
 
 def pdf_links(html, base_url, limit=2):
     """ملفات الـ fact sheet / brochure اللي عليها إيميل الفندق غالبًا."""
@@ -453,16 +717,20 @@ def jina_text(url):
 
 def crawl_site(site, row, tried, pages, max_pages=9):
     """يمشي على موقع الفندق: الصفحة نفسها + صفحات التواصل/الحجز/الاجتماعات/القانونية،
-    وكمان صفحة التواصل الرئيسية للشبكة لو الفندق جوه دومين سلسلة."""
+    وكمان صفحة التواصل الرئيسية للشبكة لو الفندق جوه دومين سلسلة.
+    كل إيميل بيتسجل معاه الصفحة اللي اتلقط منها وهل الصفحة دي صفحة الفندق نفسه."""
     st, html, final = resolve_site(site)
     emails, phones, contact_url = [], [], ""
     host = urllib.parse.urlparse(final).netloc
+    codes = property_codes(site) | property_codes(final)
 
     if st == 200 and len(html) > 400:
         tried.append(final)
         pages.append(final)
-        emails += collect_emails(html, final, row.get("name", ""), host)
-        phones += [clean_phone(x) for x in TEL_RE.findall(html)]
+        emails += collect_emails(html, final, row, host, codes, site)
+        # التليفون كمان: بناخده من صفحة الفندق نفسه بس (مش من صفحة حجوزات مركزية للشبكة)
+        if is_property_page(final, html, row, codes, site)[0]:
+            phones += [clean_phone(x) for x in TEL_RE.findall(html)]
 
         queue = discover_pages(html, final, limit=max_pages - 2)
         # مسارات متوقعة لو الصفحة الرئيسية مش فيها لينكات واضحة
@@ -489,8 +757,9 @@ def crawl_site(site, row, tried, pages, max_pages=9):
                 pages.append(f2)
                 if any(h in (urllib.parse.urlparse(f2).path or "").lower() for h in ("contact", "اتصل", "تواصل")) and not contact_url:
                     contact_url = f2
-                emails += collect_emails(h2, f2, row.get("name", ""), urllib.parse.urlparse(f2).netloc)
-                phones += [clean_phone(x) for x in TEL_RE.findall(h2)][:2]
+                emails += collect_emails(h2, f2, row, urllib.parse.urlparse(f2).netloc, codes, site)
+                if is_property_page(f2, h2, row, codes, site)[0]:
+                    phones += [clean_phone(x) for x in TEL_RE.findall(h2)][:2]
             else:
                 tried.append(f"{link} ({st2})")
 
@@ -505,7 +774,7 @@ def crawl_site(site, row, tried, pages, max_pages=9):
             txt = jina_text(pdf)
             tried.append(pdf)
             if txt:
-                emails += collect_emails(txt, pdf, row.get("name", ""), urllib.parse.urlparse(pdf).netloc)
+                emails += collect_emails(txt, pdf, row, urllib.parse.urlparse(pdf).netloc, codes, site)
 
         # صفحات السلاسل بتترسم بالجافاسكريبت: قارئ عام بيرجّع النص بعد الرسم
         if not emails:
@@ -513,7 +782,7 @@ def crawl_site(site, row, tried, pages, max_pages=9):
                 txt = jina_text(u)
                 if txt:
                     tried.append(JINA + u)
-                    emails += collect_emails(txt, u, row.get("name", ""), urllib.parse.urlparse(u).netloc)
+                    emails += collect_emails(txt, u, row, urllib.parse.urlparse(u).netloc, codes, site)
 
         if not contact_url:
             contact_url = chain_contact(urllib.parse.urlparse(final).netloc)
@@ -526,8 +795,9 @@ def crawl_site(site, row, tried, pages, max_pages=9):
                 continue
             tried.append(JINA + u)
             pages.append(u)
-            emails += collect_emails(txt, u, row.get("name", ""), urllib.parse.urlparse(u).netloc)
-            phones += [clean_phone(x) for x in TEL_RE.findall(txt)]
+            emails += collect_emails(txt, u, row, urllib.parse.urlparse(u).netloc, codes, site)
+            if is_property_page(u, txt, row, codes, site)[0]:
+                phones += [clean_phone(x) for x in TEL_RE.findall(txt)]
             if "/contact" in u and not contact_url:
                 contact_url = u
     else:
@@ -544,8 +814,28 @@ def crawl_site(site, row, tried, pages, max_pages=9):
 def scrape_hotel(row):
     site = row.get("website")
     if not site:
-        return {"status": "no_website", "note": "مفيش موقع معروف للفندق", "emails": [], "phones": [],
-                "tried": [], "pages": [], "contact_url": ""}
+        # مفيش موقع في الخريطة: بندور على الموقع الرسمي الأول وبعدين بنزحف عليه
+        found, how = "", ""
+        wd = wikidata_facts(row.get("name", ""), row.get("city", ""))
+        if wd.get("website"):
+            found, how = wd["website"], "wikidata"
+        if not found:
+            found = find_official_site(row)
+            how = "search" if found else ""
+        if not found:
+            found = guess_site(row)
+            how = "domain" if found else ""
+        if found:
+            site = found
+            row["website"] = found
+            row["website_source"] = how
+            row["website_note"] = {"wikidata": "الموقع من Wikidata — مفيش في OpenStreetMap",
+                                   "search": "الموقع اتلاقى بالبحث العام — مفيش في OpenStreetMap",
+                                   "domain": "الموقع اتأكد من اسم الفندق نفسه — مفيش في OpenStreetMap"}[how]
+        else:
+            return {"status": "no_website",
+                    "note": "مفيش موقع للفندق في الخريطة ولا Wikidata ولا البحث العام ولا دومين متوقع باسمه",
+                    "emails": [], "phones": [], "tried": [], "pages": [], "contact_url": ""}
 
     tried, pages = [], []
     res = crawl_site(site, row, tried, pages)
@@ -577,29 +867,21 @@ def scrape_hotel(row):
     for e in emails:
         uniq.setdefault(e["address"], e)
     all_found = list(uniq.values())
-    tokens = set(name_tokens(row.get("name", ""))) | set(norm(row.get("city", "")).split())
     site_reg = registrable(urllib.parse.urlparse(site).netloc)
+    codes = property_codes(site)
 
-    def belongs(e):
-        """الإيميل بتاع الفندق ده؟ لازم إما يطابق اسمه، أو يكون على دومين موقعه نفسه.
-        مفيش تخمين: أي إيميل مش واحد من الاتنين بيتشال. والعناوين الإدارية مبتتحسبش."""
-        local = e["address"].split("@")[0]
-        if local.lower() in CORPORATE_LOCAL or re.sub(r"[^a-z]", "", local.lower()) in CORPORATE_LOCAL:
-            return False
-        if e.get("source_type") in ("search-page", "search-snippet"):
-            dom_reg = registrable(e["address"].split("@")[-1])
-            if dom_reg != site_reg and not property_match(local, tokens):
-                return False
-        if property_match(local, tokens):
-            return True
-        if registrable(e["address"].split("@")[-1]) == site_reg:
-            return True
-        # كود الفندق الرقمي اللي في لينك موقعه (h5307 على /hotel/5307/) يعتبر تابع له
-        codes = [c for c in re.findall(r"\d{3,}", urllib.parse.urlparse(site).path) if c]
-        return any(c in local for c in codes)
-
-    keepers = [e for e in all_found if belongs(e)]
-    ignored = len(all_found) - len(keepers)
+    # القاعدة: الصفحة اللي الإيميل اتلقط منها لازم تكون صفحة الفندق ده بنفسه،
+    # والعنوان لازم يحمل علامة على الفندق (كود/اسم/مدينة). أي إيميل لفندق تاني على نفس
+    # الدومين بيتشال، وكمان العناوين الإدارية والمركزية بتاعة الشبكة.
+    dropped = {}
+    keepers = []
+    for e in all_found:
+        ok, why = address_belongs(e["address"], row, codes, site, site_reg, bool(e.get("page_ok")))
+        if ok:
+            keepers.append(e)
+        else:
+            dropped.setdefault(why, []).append(e["address"])
+    ignored = sum(len(v) for v in dropped.values())
     for e in keepers:
         same_domain = registrable(e["address"].split("@")[-1]) == site_reg
         e["confidence"] = "high" if (same_domain and e.get("source_type", "hotel-site") == "hotel-site") else "low"
@@ -607,10 +889,13 @@ def scrape_hotel(row):
     if emails:
         parts = [f"اتفحصت {len(pages)} صفحة على الموقع"]
         if ignored:
-            parts.append(f"واتجاهل {ignored} إيميل مش تابع للفندق ده")
+            why_txt = "، ".join(f"{k}: {len(v)}" for k, v in sorted(dropped.items(), key=lambda x: -len(x[1])))
+            parts.append(f"واتجاهل {ignored} إيميل مش تابع للفندق ده ({why_txt})")
         note = "، ".join(parts)
     else:
         note = "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم)"
+        if ignored:
+            note += f" — واتجاهل {ignored} إيميل مش تابع للفندق ده"
     return {
         "status": "ok" if emails else "no_email",
         "emails": emails,
@@ -619,6 +904,7 @@ def scrape_hotel(row):
         "pages": pages,
         "contact_url": res.get("contact_url", ""),
         "note": note,
+        "dropped": {k: v[:6] for k, v in dropped.items()},
     }
 
 
@@ -748,12 +1034,17 @@ def search_pass(row, tried):
                 if len(local) < 3 or local in JUNK_LOCAL:
                     continue
                 seen.add(addr)
-                key, ar = dept_of(local)
+                key, ar, cls = dept_of(local)
+                site_url = row.get("website") or ""
+                site_reg = registrable(urllib.parse.urlparse(site_url).netloc or "x")
+                # نتيجة البحث نفسها هي الصفحة اللي الإيميل اتشاف فيها: لازم تكون صفحة الفندق
+                page_ok, page_why = is_property_page(u, "", row, property_codes(site_url), site_url)
                 out_emails.append({
-                    "address": addr, "dept": key, "dept_ar": ar,
-                    "on_site_domain": registrable(dom) == registrable(urllib.parse.urlparse(row.get("website") or "").netloc or "x"),
+                    "address": addr, "dept": key, "dept_ar": ar, "email_class": cls,
+                    "on_site_domain": registrable(dom) == site_reg,
                     "confidence": "low", "source": u, "found_on": u,
                     "source_type": src_type, "how": "search",
+                    "page_ok": page_ok, "page_why": page_why,
                 })
             # صفحة عامة (مش منصة محتاجة تسجيل) فيها تفاصيل تواصل
             if kind == "general" and fetched < 2 and host not in LOGIN_WALLED and registrable(host) != registrable(urllib.parse.urlparse(row.get("website") or "").netloc or "x"):
@@ -761,7 +1052,8 @@ def search_pass(row, tried):
                 fetched += 1
                 tried.append(final if st == 200 else f"{u} ({st})")
                 if st == 200 and len(html) > 300:
-                    for e in collect_emails(html, final, name, urllib.parse.urlparse(final).netloc):
+                    for e in collect_emails(html, final, row, urllib.parse.urlparse(final).netloc,
+                                            property_codes(row.get("website") or ""), row.get("website") or ""):
                         if e["address"] in seen:
                             continue
                         seen.add(e["address"])
@@ -842,6 +1134,8 @@ def enrich(row, verbose=True):
         row["sources"] = list(dict.fromkeys(row.get("sources", []) + res["tried"]))
     if res.get("pages"):
         row["pages_checked"] = res["pages"]
+    if res.get("dropped"):
+        row["dropped_emails"] = res["dropped"]
     if res.get("contact_url"):
         row["contact_url"] = res["contact_url"]
     if res["status"] in ("ok", "no_email"):
