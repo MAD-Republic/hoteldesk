@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<title>مكتب المتابعة — بيانات الفنادق</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%232ee6a8%22/></svg>">
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --card2:#1d2129; --line:#2a2f3a;
+    --txt:#e9ecf1; --mut:#98a2b3; --acc:#2ee6a8; --warn:#f5b942; --bad:#ff6b6b;
+    --blue:#5aa9ff; --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt); font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
+    font-size:15px; line-height:1.55; padding-bottom:40px;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 14px}
+  header{padding:18px 0 10px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand .txt{flex:1;min-width:0;text-align:right}
+  .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(140deg,#2ee6a8,#1a8f6b);
+        display:grid;place-items:center;font-weight:800;color:#07231a;font-size:18px}
+  h1{font-size:17px;margin:0;font-weight:700}
+  .sub{font-size:12px;color:var(--mut);margin-top:1px}
+  .searchbox{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 78%,transparent);padding:10px 0 12px}
+  .field{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+         border-radius:14px;padding:11px 12px}
+  .field input{flex:1;background:none;border:0;outline:0;color:var(--txt);font-size:16px;font-family:inherit}
+  .field input::placeholder{color:#6b7484}
+  .field input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+  .icon{width:20px;height:20px;flex:0 0 20px;stroke:var(--mut);fill:none;stroke-width:1.8}
+  .btn{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:12px;
+       padding:9px 13px;font-family:inherit;font-size:13.5px;cursor:pointer;display:inline-flex;
+       align-items:center;gap:6px}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--acc);border-color:var(--acc);color:#06251b;font-weight:700}
+  .btn.ghost{background:none}
+  .btn[disabled]{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .muted{color:var(--mut)}
+  .toolbar{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+  .small{font-size:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:12px 0}
+  .card h2{font-size:16.5px;margin:0 0 2px;font-weight:700}
+  .loc{font-size:12.5px;color:var(--mut);margin-bottom:10px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+  .chip{font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+  .chip.ok{color:#0b2d22;background:var(--acc);border-color:var(--acc);font-weight:700}
+  .chip.warn{color:#2b2100;background:var(--warn);border-color:var(--warn);font-weight:700}
+  .chip.bad{color:#2b0b0b;background:var(--bad);border-color:var(--bad);font-weight:700}
+  .kv{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+  .kv:first-of-type{border-top:0}
+  .k{width:74px;flex:0 0 74px;color:var(--mut);font-size:12.5px;padding-top:2px}
+  .v{flex:1;min-width:0}
+  a{color:var(--blue);text-decoration:none;word-break:break-all}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;direction:ltr;
+        display:inline-block;word-break:break-all;text-align:left}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;text-align:left}
+  .num{unicode-bidi:isolate}
+  .sec{margin-top:12px;border-top:1px solid var(--line);padding-top:11px}
+  .sech{font-size:12.5px;color:var(--mut);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+  .emails{margin-top:2px}
+  .em{display:flex;gap:9px;align-items:flex-start;padding:10px;background:var(--card2);
+      border:1px solid var(--line);border-radius:11px;margin-bottom:7px}
+  .em .body{flex:1;min-width:0}
+  .em .addr{display:block;width:100%;font-size:12.5px;direction:ltr;text-align:left;overflow-wrap:anywhere;line-height:1.4;color:#dfe6f1}
+  .em .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:5px}
+  .em .dept{font-size:10.5px;color:var(--acc);background:rgba(46,230,168,.1);border:1px solid rgba(46,230,168,.25);
+            padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .em .dept.low{color:var(--warn);background:rgba(245,185,66,.1);border-color:rgba(245,185,66,.3)}
+  .em .src{font-size:10.5px;color:var(--mut)}
+  .copy{flex:0 0 auto;background:none;border:1px solid var(--line);color:var(--mut);border-radius:9px;
+        padding:6px 9px;font-size:11.5px;font-family:inherit;cursor:pointer}
+  .copy.done{color:var(--acc);border-color:var(--acc)}
+  .empty{background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:6px}
+  .empty .big{color:var(--bad);font-weight:700}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card);
+        border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
+  .item > div{flex:1;min-width:0}
+  .item .n{font-size:14px;text-align:right;overflow:hidden;text-overflow:ellipsis}
+  .item .c{font-size:11.5px;color:var(--mut)}
+  .badge{font-size:10.5px;color:var(--mut);border:1px solid var(--line);padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .note{font-size:12px;color:var(--warn);margin-top:8px}
+  .foot{margin-top:22px;font-size:11.5px;color:#6b7484;text-align:center;line-height:1.7}
+  .banner{background:rgba(245,185,66,.12);border:1px solid rgba(245,185,66,.35);color:#f5d99a;
+          border-radius:12px;padding:9px 11px;font-size:12px;margin:8px 0}
+  .toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:90%;
+         background:#0b3b2c;color:#bdf7e2;border:1px solid #1d7d5f;padding:9px 16px;border-radius:999px;
+         font-size:13px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1;transform:none}
+  .spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.25);border-top-color:var(--acc);
+           border-radius:50%;display:inline-block;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media(min-width:560px){ h1{font-size:19px} .k{width:86px;flex-basis:86px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">م</div>
+      <div class="txt">
+        <h1>مكتب المتابعة — بيانات الفنادق</h1>
+        <div class="sub">اكتب اسم الفندق → التليفون والموقع وإيميلات الأقسام، ومصدر كل حاجة وتاريخ آخر تحقق</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="searchbox">
+    <div class="field">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="اسم الفندق…" aria-label="بحث">
+      <button class="btn ghost small" id="clear" hidden>مسح</button>
+    </div>
+    <div class="toolbar">
+      <div class="muted small" id="dbinfo">…</div>
+      <div class="row" style="gap:8px">
+        <button class="btn ghost small" id="exportCsv">تصدير CSV</button>
+        <button class="btn ghost small" id="exportJson">تصدير JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+  <div id="out"></div>
+
+  <div class="foot">
+    المصادر: OpenStreetMap / Nominatim، وWikidata، وموقع الفندق نفسه.<br>
+    مفيش أي بيانات مخترعة: لو مفيش إيميل منشور، بنكتب «ملقيتش» وبنقول المصادر اللي اتفحصت.
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const DB_URL = "data/hotels.json";
+const LS_ROWS = "hoteldesk.rows.v1";
+const LS_QUEUE = "hoteldesk.queue.v1";
+
+let DB = [];          // من الملف
+let LOCAL = [];       // من بحث الموظف على الجهاز
+let LAST_OSM = [];    // نتائج الخريطة الحالية
+let lastOsmAt = 0;
+
+/* ---------- أدوات نصية ---------- */
+const AR_MAP = {"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ئ":"ي","ؤ":"و","ة":"ه","ﻻ":"لا","ـ":""};
+function norm(s){
+  if(!s) return "";
+  s = String(s).toLowerCase();
+  s = s.replace(/[\u064B-\u0652\u0670\u0640]/g,"");     // تشكيل وتطويل
+  s = s.replace(/[أإآٱىئةؤ]/g, c => AR_MAP[c] || c);
+  s = s.replace(/[^0-9a-z\u0600-\u06FF]+/g," ").trim();
+  return s;
+}
+function tokens(s){ return norm(s).split(" ").filter(t=>t.length>1); }
+function esc(s){ return String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(d){
+  if(!d) return "—";
+  const [y,m,dd] = d.split("-");
+  return `${dd}/${m}/${y}`;
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+function copyText(txt, btn){
+  const done = ()=>{ if(btn){btn.classList.add("done"); btn.textContent="اتنسخ ✓"; setTimeout(()=>{btn.classList.remove("done"); btn.textContent="نسخ";},1400);} toast("اتنسخ"); };
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(txt).then(done).catch(()=>fallback()); }
+  else fallback();
+  function fallback(){
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ toast("النسخ مش متاح — اضغط مطولًا على النص"); }
+    ta.remove();
+  }
+}
+
+/* ---------- تخزين محلي ---------- */
+function loadLocal(){
+  try{ LOCAL = JSON.parse(localStorage.getItem(LS_ROWS) || "[]"); }catch(e){ LOCAL = []; }
+}
+function saveLocal(){
+  try{ localStorage.setItem(LS_ROWS, JSON.stringify(LOCAL)); }catch(e){}
+}
+function queue(){
+  try{ return JSON.parse(localStorage.getItem(LS_QUEUE) || "[]"); }catch(e){ return []; }
+}
+function addToQueue(name, city){
+  const q = queue();
+  if(q.some(x=>norm(x.name)===norm(name))) return false;
+  q.push({name, city: city||"", added_at: today()});
+  try{ localStorage.setItem(LS_QUEUE, JSON.stringify(q)); }catch(e){}
+  return true;
+}
+
+/* ---------- تحميل قاعدة البيانات ---------- */
+async function loadDB(){
+  const banner = document.getElementById("banner");
+  if(window.INLINE_DB && Array.isArray(window.INLINE_DB)){
+    DB = window.INLINE_DB; banner.innerHTML = "";
+    renderInfo(); renderHome(); return;
+  }
+  try{
+    const r = await fetch(DB_URL + "?v=" + Date.now(), {cache:"no-store"});
+    if(!r.ok) throw new Error(r.status);
+    DB = await r.json();
+    banner.innerHTML = "";
+  }catch(e){
+    banner.innerHTML = `<div class="banner">مش قادر أقرأ ملف البيانات (${esc(e.message)}). لو بتفتح الملف مباشرة من غير سيرفر، شغّل صفحة من GitHub Pages أو <code>python3 -m http.server</code>. البحث في اللي محفوظ على الجهاز شغال عادي.</div>`;
+    DB = [];
+  }
+  renderInfo(); renderHome();
+}
+
+function allRows(){ return DB.concat(LOCAL.filter(l=>!DB.some(d=>d.id===l.id))); }
+
+function renderInfo(){
+  const rows = allRows();
+  const okEmails = rows.filter(r=>(r.emails||[]).length).length;
+  const q = queue().length;
+  document.getElementById("dbinfo").innerHTML =
+    `<span class="num">${rows.length}</span> فندق · <span class="num">${okEmails}</span> فيهم إيميل` + (q? ` · <span class="num">${q}</span> في قائمة الانتظار` : "");
+}
+
+/* ---------- بحث ---------- */
+function score(row, q){
+  const nq = norm(q);
+  if(!nq) return 0;
+  const name = norm(row.name), city = norm(row.city||""), addr = norm(row.address||"");
+  const doms = (row.emails||[]).map(e=>norm(e.address.split("@")[1]||"")).join(" ");
+  const alias = norm((row.aliases||[]).join(" "));
+  const hay = [name, city, addr, doms, alias].join(" | ");
+  let s = 0;
+  if(name === nq) s += 100;
+  if(name.startsWith(nq)) s += 60;
+  if(name.includes(nq)) s += 40;
+  if(city.includes(nq)) s += 12;
+  if(hay.includes(nq)) s += 8;
+  const qt = tokens(q), nt = tokens(row.name + " " + (row.aliases||[]).join(" "));
+  let hit = 0;
+  for(const t of qt){ if(nt.some(x=>x.startsWith(t))) hit++; }
+  const firstHit = qt.length && nt.some(x=>x.startsWith(qt[0]));
+  if(!firstHit || hit/qt.length < 0.5) return 0;   // المدينة لوحدها مش كفاية
+  s += (hit/qt.length)*30;
+  if((row.emails||[]).length) s += 4;
+  return s;
+}
+
+function search(q){
+  const rows = allRows();
+  if(!norm(q)) return [];
+  return rows.map(r=>({r, s:score(r,q)})).filter(x=>x.s>10)
+             .sort((a,b)=>b.s-a.s).map(x=>x.r);
+}
+
+/* ---------- عرض ---------- */
+const STATUS = {
+  ok:        {cls:"ok",   label:"تم التحقق", short:"متحقق"},
+  no_email:  {cls:"warn", label:"مفيش إيميل منشور", short:"مفيش إيميل"},
+  stale:     {cls:"warn", label:"بيانات قديمة / محتاجة تأكيد", short:"قديم"},
+  blocked:   {cls:"bad",  label:"الموقع رفض الوصول", short:"محجوب"},
+  error:     {cls:"bad",  label:"الموقع مش متاح", short:"مش متاح"},
+  no_website:{cls:"bad",  label:"مفيش موقع معروف", short:"مفيش موقع"},
+  osm_only:  {cls:"warn", label:"من الخريطة — الإيميلات لسه", short:"من الخريطة"},
+  new:       {cls:"warn", label:"جديد", short:"جديد"},
+};
+
+function emailRow(e){
+  const low = e.confidence !== "high";
+  const src = e.source || "";
+  const host = (()=>{ try{ return new URL(src).hostname.replace(/^www\./,""); }catch(_){ return src; } })();
+  return `<div class="em">
+    <div class="body">
+      <div class="addr mono" style="background:none;border:0;padding:0">${esc(e.address)}</div>
+      <div class="meta">
+        <span class="dept ${low?"low":""}">${esc(e.dept_ar||"أخرى")}${low?" · مش مؤكد":""}</span>
+        <span class="src">${src? `المصدر: <a href="${esc(src)}" target="_blank" rel="noopener">${esc(host)}</a>` : "المصدر: موقع الفندق"}</span>
+      </div>
+    </div>
+    <button class="copy" data-copy="${esc(e.address)}">نسخ</button>
+  </div>`;
+}
+
+function card(r){
+  const st = STATUS[r.status] || {cls:"warn", label:r.status||"—"};
+  const emails = r.emails || [];
+  const phone = r.phone || "";
+  const alt = r.phone_alt || "";
+  const site = r.website || "";
+  const checked = r.checked_at ? fmtDate(r.checked_at) : "لسه";
+  const isLocal = LOCAL.some(l=>l.id===r.id) && !DB.some(d=>d.id===r.id);
+
+  let emailsHtml;
+  if(emails.length){
+    emailsHtml = `<div class="emails">${emails.map(emailRow).join("")}</div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small" data-copyall="${esc(r.id)}">نسخ كل الإيميلات</button>
+        <span class="small muted">آخر تحقق: ${checked}</span>
+      </div>`;
+  } else {
+    const uniq = [...new Set(r.sources||[])];
+    const pages = uniq.filter(u=>!u.includes("nominatim.openstreetmap.org") && !u.includes("wikidata.org"));
+    const list = (pages.length? pages : uniq).slice(-4);
+    const tried = list.map(u=>{
+      let label = u;
+      try{ const x = new URL(u); label = x.hostname.replace(/^www\./,"") + (x.pathname && x.pathname !== "/" ? x.pathname : ""); }catch(_){}
+      if(label.length > 44) label = label.slice(0,44) + "…";
+      return `<a class="ltr" href="${esc(u)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+    }).join("<br>");
+    emailsHtml = `<div class="empty">
+        <div class="big">ملقيتش إيميل منشور</div>
+        <div class="small muted" style="margin-top:4px">${esc(r.note || "الموقع اتفتح ومفيش إيميل عليه")}</div>
+        ${tried? `<div class="small muted" style="margin-top:6px">المصادر اللي اتفحصت: ${tried}</div>`:""}
+      </div>`;
+  }
+
+  return `<div class="card" data-id="${esc(r.id)}">
+    <h2>${esc(r.name)}</h2>
+    <div class="loc">${esc(r.city||"")}${r.country? " · "+esc(r.country):""} ${isLocal? '· <span class="badge">من بحثك على الجهاز</span>':""}</div>
+    <div class="chips">
+      <span class="chip ${st.cls}">${esc(st.label)}</span>
+      ${r.phone_source? `<span class="chip">التليفون: ${r.phone_source==="osm"?"الخريطة":r.phone_source==="wikidata"?"Wikidata":"الموقع"}</span>`:""}
+      <span class="chip">آخر تحقق: ${checked}</span>
+    </div>
+
+    <div class="kv">
+      <div class="k">التليفون</div>
+      <div class="v">${phone? `<a class="ltr mono" href="tel:${esc(phone)}" style="color:var(--txt)">${esc(phone)}</a>`:
+        `<span class="muted small">ملقيتش تليفون في المصادر المجانية${alt? ` · رقم من الموقع: <span class="ltr mono">${esc(alt)}</span>`:""}</span>`}
+        ${r.phone_note? `<div class="small muted">${esc(r.phone_note)}</div>`:""}
+      </div>
+    </div>
+    <div class="kv">
+      <div class="k">الموقع</div>
+      <div class="v">${site? `<a class="ltr" href="${esc(site)}" target="_blank" rel="noopener">${esc(site.replace(/^https?:\/\//,"").slice(0,58))}</a>`:
+        `<span class="muted small">مفيش موقع معروف — ضيفه من البحث على الإنترنت</span>`}</div>
+    </div>
+    <div class="sec">
+      <div class="sech">إيميلات الأقسام ${emails.length? `<span class="badge num">${emails.length}</span>`:""}</div>
+      ${emailsHtml}
+    </div>
+    ${r.osm_url? `<div class="row small" style="margin-top:8px"><a href="${esc(r.osm_url)}" target="_blank" rel="noopener">على الخريطة</a></div>`:""}
+  </div>`;
+}
+
+function renderHome(){
+  const out = document.getElementById("out");
+  const rows = allRows();
+  if(!rows.length){
+    out.innerHTML = `<div class="card"><h2>ابدأ ببحث</h2><div class="small muted">اكتب اسم فندق. لو مش موجود في القاعدة، اضغط «دوّر على الخريطة» وهيبهلك التليفون والموقع، والفندق هيتضاف لقائمة الفحص.</div></div>`;
+    return;
+  }
+  const recent = rows.slice().sort((a,b)=> (b.checked_at||"").localeCompare(a.checked_at||"")).slice(0,8);
+  out.innerHTML = `<div class="small muted" style="margin:6px 2px 8px">فنادق في القاعدة (<span class="num">${rows.length}</span>)</div>
+    <div class="list">${recent.map(r=>`
+      <div class="item" data-open="${esc(r.id)}">
+        <div><div class="n">${esc(r.name)}</div><div class="c">${esc(r.city||"")} · <span class="num">${(r.emails||[]).length}</span> إيميل</div></div>
+        <span class="badge">${esc((STATUS[r.status]||{}).short || (STATUS[r.status]||{}).label || "—")}</span>
+      </div>`).join("")}</div>`;
+}
+
+function renderResults(q){
+  const out = document.getElementById("out");
+  const hits = search(q);
+  const box = `<div class="small muted" style="margin:6px 2px 4px">نتائج البحث عن «${esc(q)}»</div>`;
+  if(hits.length){
+    out.innerHTML = box + hits.map(card).join("") + liveBox(q, true);
+  } else {
+    out.innerHTML = `<div class="card">
+        <div class="big" style="font-weight:700;color:var(--bad)">ملقيتش «${esc(q)}» في القاعدة</div>
+        <div class="small muted" style="margin-top:6px">القاعدة بتكبر مع الاستخدام. دوّر على الخريطة الحين: هات التليفون والموقع، وبعدها الإيميلات بتتجمع آليًا.</div>
+      </div>` + liveBox(q, false);
+  }
+  wire();
+}
+
+function liveBox(q, compact){
+  return `<div class="card" id="live">
+    <h2 style="font-size:15px">${compact? "مش لاقيه؟" : "دوّر بره القاعدة"}</h2>
+    <div class="small muted">بحث مباشر في OpenStreetMap (مجاني، بدون مفتاح). بيرجّع الاسم والعنوان والتليفون والموقع.</div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary" id="osmBtn" data-q="${esc(q)}">دوّر على الخريطة</button>
+      <span class="small muted" id="osmHint"></span>
+    </div>
+    <div id="osmOut"></div>
+  </div>`;
+}
+
+/* ---------- بحث OSM ---------- */
+async function osmFetch(q){
+  const wait = 1100 - (Date.now()-lastOsmAt);
+  if(wait > 0) await new Promise(r=>setTimeout(r, wait));
+  const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&limit=6&accept-language=ar,en&q=" + encodeURIComponent(q);
+  const r = await fetch(url, {headers:{"Accept":"application/json"}});
+  lastOsmAt = Date.now();
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return await r.json();
+}
+
+async function osmSearch(q){
+  const btn = document.getElementById("osmBtn");
+  const hint = document.getElementById("osmHint");
+  const outEl = document.getElementById("osmOut");
+  btn.disabled = true; hint.innerHTML = '<span class="spinner"></span>';
+  const parts = q.split(/\s+/).filter(Boolean);
+  const tries = [q];
+  if(parts.length > 2) tries.push(parts.slice(0, -1).join(" "));
+  if(parts.length > 1) tries.push(parts[0]);
+  let data = [], used = q;
+  try{
+    for(const t of tries){
+      const d = await osmFetch(t);
+      if(d.length){ data = d; used = t; break; }
+    }
+    if(data.length && used !== q){
+      const want = tokens(q);
+      const kept = data.filter(it => {
+        const hay = norm((it.name||"") + " " + (it.display_name||""));
+        return want.every(t => hay.includes(t));
+      });
+      if(kept.length) data = kept; else data = [];
+    }
+    const isHotel = it => {
+      const t = ((it.extratags||{}).tourism || it.type || "").toLowerCase();
+      return ["hotel","resort","guest_house","motel","hostel","apartment"].includes(t);
+    };
+    data.sort((a,b)=> (isHotel(b)?1:0) - (isHotel(a)?1:0));
+    LAST_OSM = data;
+    if(!data.length){
+      outEl.innerHTML = `<div class="empty"><div class="big">ملقيتش</div>
+        <div class="small muted">جرّبنا على الخريطة: ${tries.map(t=>`«${esc(t)}»`).join(" · ")} — مفيش نتيجة.
+        جرّب الاسم زي ما هو مكتوب على الكونفيرميشن، أو بالإنجليزي.</div></div>`;
+    } else {
+      const head = used !== q ? `<div class="small muted" style="margin-top:8px">ملقيتش «${esc(q)}» بالظبط، فالنتايج دي لـ «${esc(used)}»:</div>` : "";
+      outEl.innerHTML = head + `<div class="list" style="margin-top:10px">` + data.map((it,i)=>{
+        const et = it.extratags||{};
+        const phone = et.phone || et["contact:phone"] || "";
+        const site = et.website || et["contact:website"] || it.url || "";
+        const t0 = (et.tourism||it.type||"").toLowerCase();
+        const TYPE_AR = {hotel:"فندق",resort:"منتجع",guest_house:"بيت ضيافة",motel:"موتيل",hostel:"هوستل",
+                         apartment:"شقق فندقية",chalet:"شاليه",yes:"مبنى",building:"مبنى"};
+        const hotelish = ["hotel","resort","guest_house","motel","hostel","apartment","chalet"].includes(t0);
+        const type = hotelish ? (TYPE_AR[t0]||t0) : (t0 ? (TYPE_AR[t0]||t0)+" · مش فندق" : "مش فندق");
+        return `<div class="item" style="align-items:flex-start">
+          <div style="flex:1;min-width:0">
+            <div class="n">${esc(it.name||used)}</div>
+            <div class="c">${esc((it.display_name||"").slice(0,90))}</div>
+            <div class="c" style="margin-top:4px">
+              ${type? `<span class="badge">${esc(type)}</span> `:""}
+              ${phone? `<span class="badge"><span class="ltr">☎ ${esc(phone)}</span></span> `:""}
+              ${site? `<span class="badge">موقع</span>`:""}
+            </div>
+          </div>
+          <button class="btn small" data-add="${i}">إضافة للقاعدة</button>
+        </div>`;
+      }).join("") + `</div>
+      <div class="small muted" style="margin-top:8px">الإضافة بتتحفظ على جهازك، وبتتضاف لقائمة الفحص عشان الإيميلات تتجمع آليًا في التحديث اليومي.</div>`;
+    }
+  }catch(e){
+    outEl.innerHTML = `<div class="banner">البحث المباشر فشل (${esc(e.message)}). جرّب تاني بعد شوية.</div>`;
+  }finally{
+    btn.disabled = false; hint.textContent = "";
+    wire();
+  }
+}
+
+function addOsmRow(i){
+  const it = LAST_OSM[i]; if(!it) return;
+  const et = it.extratags||{};
+  const addr = it.address||{};
+  const city = addr.city||addr.town||addr.village||addr.suburb||"";
+  const typed = (document.getElementById("q").value || "").trim();
+  const osmName = it.name || typed;
+  const name = (tokens(osmName).length >= tokens(typed).length) ? osmName : typed;
+  const id = norm(name+" "+city).replace(/ /g,"-");
+  if(allRows().some(r=>r.id===id)){ toast("الفندق موجود بالفعل"); return; }
+  const row = {
+    id, name, city, country: addr.country||"", address: it.display_name||"",
+    lat: parseFloat(it.lat||0), lon: parseFloat(it.lon||0),
+    phone: (et.phone||et["contact:phone"]||"").replace(/[^\d+]/g,""),
+    phone_source: (et.phone||et["contact:phone"])? "osm":"",
+    website: et.website||et["contact:website"]||et.url||"",
+    website_source: (et.website||et["contact:website"])? "osm":"",
+    osm_url: `https://www.openstreetmap.org/${it.osm_type||"node"}/${it.osm_id||""}`,
+    emails: [], sources:["https://nominatim.openstreetmap.org/"],
+    status: "osm_only", note: "من الخريطة — الإيميلات هتتجمع آليًا في التحديث اليومي",
+    checked_at: "", last_attempt_at: today()
+  };
+  LOCAL.push(row); saveLocal();
+  const queued = addToQueue(name, city);
+  renderInfo();
+  const inp = document.getElementById("q");
+  inp.value = name;
+  document.getElementById("clear").hidden = false;
+  document.getElementById("out").innerHTML = card(row) + liveBox(name, true);
+  wire();
+  toast(queued? "اتضاف + دخل قائمة الفحص" : "اتضاف على الجهاز");
+}
+
+/* ---------- تصدير ---------- */
+function download(filename, text, type){
+  const blob = new Blob([text], {type: type||"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function exportJson(){
+  const payload = {
+    generated_at: new Date().toISOString(),
+    hotels: allRows(),
+    queue: queue()
+  };
+  download(`hotels-${today()}.json`, JSON.stringify(payload, null, 2), "application/json");
+  toast("اتصدّر JSON");
+}
+function exportCsv(){
+  const rows = allRows();
+  const head = ["name","city","phone","website","email","dept","confidence","email_source","status","checked_at","note"];
+  const q = s => `"${String(s??"").replace(/"/g,'""')}"`;
+  const lines = [head.join(",")];
+  for(const r of rows){
+    if(!(r.emails||[]).length){
+      lines.push([r.name,r.city,r.phone||r.phone_alt||"",r.website||"","","","","",r.status,(r.checked_at||r.last_attempt_at||""),r.note||""].map(q).join(","));
+    } else {
+      for(const e of r.emails){
+        lines.push([r.name,r.city,r.phone||"",r.website||"",e.address,e.dept_ar||e.dept,e.confidence,e.source||"",r.status,(r.checked_at||r.last_attempt_at||""),r.note||""].map(q).join(","));
+      }
+    }
+  }
+  download(`hotels-${today()}.csv`, "\uFEFF"+lines.join("\n"), "text/csv;charset=utf-8");
+  toast("اتصدّر CSV");
+}
+
+/* ---------- ربط الأحداث ---------- */
+function wire(){
+  document.querySelectorAll("[data-copy]").forEach(b=>{
+    b.onclick = ()=> copyText(b.getAttribute("data-copy"), b);
+  });
+  document.querySelectorAll("[data-copyall]").forEach(b=>{
+    b.onclick = ()=>{
+      const r = allRows().find(x=>x.id===b.getAttribute("data-copyall"));
+      if(r) copyText((r.emails||[]).map(e=>e.address).join(", "), b);
+    };
+  });
+  document.querySelectorAll("[data-open]").forEach(el=>{
+    el.onclick = ()=>{
+      const r = allRows().find(x=>x.id===el.getAttribute("data-open"));
+      if(!r) return;
+      document.getElementById("q").value = r.name;
+      document.getElementById("out").innerHTML = card(r) + liveBox(r.name, true);
+      wire(); window.scrollTo({top:0, behavior:"smooth"});
+    };
+  });
+  const osmBtn = document.getElementById("osmBtn");
+  if(osmBtn) osmBtn.onclick = ()=> osmSearch(osmBtn.getAttribute("data-q"));
+  document.querySelectorAll("[data-add]").forEach(b=>{
+    b.onclick = ()=> addOsmRow(parseInt(b.getAttribute("data-add"),10));
+  });
+}
+
+/* ---------- تشغيل ---------- */
+const input = document.getElementById("q");
+input.addEventListener("input", ()=>{
+  const v = input.value.trim();
+  document.getElementById("clear").hidden = !v;
+  if(v.length >= 2) renderResults(v); else renderHome();
+  wire();
+});
+input.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); input.blur(); } });
+document.getElementById("clear").onclick = ()=>{ input.value=""; renderHome(); wire(); };
+document.getElementById("exportCsv").onclick = exportCsv;
+document.getElementById("exportJson").onclick = exportJson;
+
+loadLocal();
+loadDB().then(()=>{
+  const m = location.hash.match(/[#&?]q=([^&]+)/);
+  if(m){
+    const q = decodeURIComponent(m[1]);
+    input.value = q; document.getElementById("clear").hidden = false;
+    renderResults(q); wire();
+  }
+});
+</script>
+</body>
+</html>
