@@ -1,0 +1,62 @@
+name: بناء APK أندرويد
+
+# يبني APK (debug) مع كل push على main، وكمان يدويًا من تبويب Actions.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: تجهيز جافا 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: تجهيز Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: نسخ ملفات الموقع جوه التطبيق
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp index.html android/app/src/main/assets/www/
+          cp -r data android/app/src/main/assets/www/
+          echo "--- الملفات اللي دخلت الـ APK ---"
+          find android/app/src/main/assets/www -type f -exec ls -l {} \;
+
+      - name: تجهيز Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: بناء الـ APK
+        run: gradle -p android assembleDebug --no-daemon --stacktrace
+
+      - name: فحص الـ APK قبل الرفع
+        run: |
+          APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
+          echo "APK: $APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging "$APK" | head -20
+          unzip -l "$APK" | grep -E "assets/www|AndroidManifest|classes.dex" || true
+
+      - name: رفع الـ APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoteldesk-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
