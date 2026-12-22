@@ -1,0 +1,50 @@
+name: تحديث بيانات الفنادق
+
+# بيشتغل كل يوم الساعة 3:17 صباحًا UTC، أو يدويًا من تبويب Actions.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: "عدد الفنادق في المرة"
+        default: "5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hoteldesk-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: تجهيز المتطلبات
+        run: pip install --quiet requests
+
+      - name: إضافة الفنادق اللي الموظفين طلبوها
+        run: python scripts/refresh.py --from-queue --batch ${{ github.event.inputs.batch || 5 }}
+
+      - name: إعادة فحص أقدم 5 صفوف
+        run: python scripts/refresh.py --refresh ${{ github.event.inputs.batch || 5 }}
+
+      - name: حفظ التغييرات
+        run: |
+          git config user.name "hoteldesk-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/hotels.json data/queue.json
+          if git diff --staged --quiet; then
+            echo "مفيش تغيير النهاردة"
+          else
+            git commit -m "تحديث بيانات الفنادق $(date -u +%Y-%m-%d)"
+            git push
+          fi
