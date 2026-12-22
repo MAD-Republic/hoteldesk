@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-apk-${{ github.ref }}
@@ -92,3 +92,16 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      # رابط تحميل مباشر للـ APK من غير تسجيل دخول (نسخة debug للتجربة، مش على Google Play)
+      - name: نشر الـ APK كملف في Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh release view hoteldesk-apk > /dev/null 2>&1 || \
+            gh release create hoteldesk-apk --title "HotelDesk APK" \
+              --notes "نسخة debug للتجربة والتوزيع الداخلي — مش منشورة على Google Play. البيانات جوّه التطبيق نسخة وقت البناء."
+          gh release upload hoteldesk-apk android/app/build/outputs/apk/debug/*.apk --clobber
+          gh release view hoteldesk-apk --json url -q .url
