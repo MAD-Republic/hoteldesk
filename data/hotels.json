@@ -27,14 +27,22 @@
       "https://en.wikipedia.org/wiki/4"
     ],
     "status": "no_email",
-    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — الإيميلات القديمة لسه معروضة، محتاجة تأكيد — اتشال إيميل مش تابع للفندق",
+    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
     "checked_at": "2026-12-22",
     "last_attempt_at": "2026-12-22",
     "aliases": [
       "فور سيزونز",
       "فور سيزون النيل",
       "Four Seasons"
-    ]
+    ],
+    "dropped_emails": {
+      "عنوان إداري": [
+        "press@paywithfour.com"
+      ],
+      "الصفحة مش صفحة الفندق": [
+        "support@paywithfour.com"
+      ]
+    }
   },
   {
     "id": "hilton-cairo-zamalek-residences-zamalek",
@@ -94,12 +102,15 @@
         "address": "info.semiramisic@ihg.com",
         "dept": "info",
         "dept_ar": "عام",
+        "email_class": "operational",
         "on_site_domain": true,
         "confidence": "high",
         "source": "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail",
         "found_on": "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail",
         "how": "text",
-        "source_type": "hotel-site"
+        "source_type": "hotel-site",
+        "page_ok": true,
+        "page_why": "صفحة جوه مسار موقع الفندق"
       }
     ],
     "sources": [
@@ -151,89 +162,57 @@
         "address": "reservation.cairo@kempinski.com",
         "dept": "reservations",
         "dept_ar": "حجوزات",
+        "email_class": "operational",
         "on_site_domain": true,
         "confidence": "high",
         "source": "https://www.kempinski.com/en/nile-hotel",
         "found_on": "https://www.kempinski.com/en/nile-hotel",
         "how": "jsonld",
-        "source_type": "hotel-site"
+        "source_type": "hotel-site",
+        "page_ok": true,
+        "page_why": "اسم الفندق على الصفحة"
       },
       {
         "address": "reservations.cairo@kempinski.com",
         "dept": "reservations",
         "dept_ar": "حجوزات",
+        "email_class": "operational",
         "on_site_domain": true,
         "confidence": "high",
         "source": "https://www.kempinski.com/en/nile-hotel",
         "found_on": "https://www.kempinski.com/en/nile-hotel",
         "how": "text",
-        "source_type": "hotel-site"
-      },
-      {
-        "address": "reservations.corporate@kempinski.com",
-        "dept": "reservations",
-        "dept_ar": "حجوزات",
-        "on_site_domain": true,
-        "confidence": "high",
-        "source": "https://www.kempinski.com/en/nile-hotel",
-        "found_on": "https://www.kempinski.com/en/nile-hotel",
-        "how": "text",
-        "source_type": "hotel-site"
-      },
-      {
-        "address": "info.development@kempinski.com",
-        "dept": "info",
-        "dept_ar": "عام",
-        "on_site_domain": true,
-        "confidence": "high",
-        "source": "https://www.kempinski.com/en/nile-hotel",
-        "found_on": "https://www.kempinski.com/en/nile-hotel",
-        "how": "text",
-        "source_type": "hotel-site"
-      },
-      {
-        "address": "info.residences@kempinski.com",
-        "dept": "info",
-        "dept_ar": "عام",
-        "on_site_domain": true,
-        "confidence": "high",
-        "source": "https://www.kempinski.com/en/nile-hotel",
-        "found_on": "https://www.kempinski.com/en/nile-hotel",
-        "how": "text",
-        "source_type": "hotel-site"
+        "source_type": "hotel-site",
+        "page_ok": true,
+        "page_why": "اسم الفندق على الصفحة"
       },
       {
         "address": "meetings.cairo@kempinski.com",
-        "dept": "sales_events",
-        "dept_ar": "مبيعات وفعاليات",
+        "dept": "meetings_groups",
+        "dept_ar": "اجتماعات ومجموعات",
+        "email_class": "operational",
         "on_site_domain": true,
         "confidence": "high",
         "source": "https://www.kempinski.com/en/nile-hotel",
         "found_on": "https://www.kempinski.com/en/nile-hotel",
         "how": "text",
-        "source_type": "hotel-site"
+        "source_type": "hotel-site",
+        "page_ok": true,
+        "page_why": "اسم الفندق على الصفحة"
       },
       {
         "address": "restaurant.cairo@kempinski.com",
         "dept": "other",
         "dept_ar": "أخرى",
+        "email_class": "other",
         "on_site_domain": true,
         "confidence": "high",
         "source": "https://www.kempinski.com/en/nile-hotel",
         "found_on": "https://www.kempinski.com/en/nile-hotel",
         "how": "text",
-        "source_type": "hotel-site"
-      },
-      {
-        "address": "pr.corporate@kempinski.com",
-        "dept": "marketing",
-        "dept_ar": "تسويق",
-        "on_site_domain": true,
-        "confidence": "high",
-        "source": "https://www.kempinski.com/en/nile-hotel",
-        "found_on": "https://www.kempinski.com/en/nile-hotel",
-        "how": "text",
-        "source_type": "hotel-site"
+        "source_type": "hotel-site",
+        "page_ok": true,
+        "page_why": "اسم الفندق على الصفحة"
       }
     ],
     "sources": [
@@ -255,7 +234,7 @@
       "بحث عام: \"Kempinski Nile Hotel Garden City Cairo\" site:instagram.com"
     ],
     "status": "ok",
-    "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 1 إيميل مش تابع للفندق ده",
+    "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 7 إيميل مش تابع للفندق ده (عنوان مركزي على دومين السلسلة: 3، عنوان مركزي للشبكة: 2، بيتقال على فندق تاني: 1، عنوان إداري: 1)",
     "checked_at": "2026-12-22",
     "last_attempt_at": "2026-12-22",
     "aliases": [
@@ -268,13 +247,30 @@
       "https://www.kempinski.com/en/nile-hotel/meetings-events",
       "https://www.kempinski.com/en/about-us",
       "https://www.kempinski.com/en/contact-us",
-      "https://www.kempinski.com/en/nymphenburg/legal-notice",
+      "https://www.kempinski.com/en/legal",
       "https://www.kempinski.com/en/privacy-policy",
       "https://www.kempinski.com/en/imprint",
       "https://www.kempinski.com/en/",
       "https://www.kempinski.com/en/contact-us"
     ],
-    "contact_url": "https://www.kempinski.com/en/contact-us"
+    "contact_url": "https://www.kempinski.com/en/contact-us",
+    "dropped_emails": {
+      "عنوان مركزي للشبكة": [
+        "reservations.corporate@kempinski.com",
+        "pr.corporate@kempinski.com"
+      ],
+      "عنوان مركزي على دومين السلسلة": [
+        "breach-notification2026@kempinski.com",
+        "info.development@kempinski.com",
+        "info.residences@kempinski.com"
+      ],
+      "بيتقال على فندق تاني": [
+        "contact@discoveryloyalty.com"
+      ],
+      "عنوان إداري": [
+        "data.privacy@kempinski.com"
+      ]
+    }
   },
   {
     "id": "pyramids-view-inn-giza",
@@ -294,10 +290,15 @@
         "address": "samy@pyramidsviewinn.com",
         "dept": "other",
         "dept_ar": "أخرى",
+        "email_class": "other",
         "on_site_domain": true,
         "confidence": "high",
         "source": "https://pyramidsviewinn.com/",
-        "how": "mailto"
+        "found_on": "https://pyramidsviewinn.com/",
+        "how": "mailto",
+        "source_type": "hotel-site",
+        "page_ok": true,
+        "page_why": "اسم الفندق على الصفحة"
       }
     ],
     "sources": [
@@ -305,16 +306,27 @@
       "https://www.wikidata.org/wiki/Q111400505",
       "https://pyramidsviewinn.com/",
       "https://pyramidsviewinn.com/about",
-      "https://pyramidsviewinn.com/contact"
+      "https://pyramidsviewinn.com/contact",
+      "بحث عام: \"Pyramids View Inn\" Giza email contact",
+      "https://en.wikipedia.org/wiki/Egyptian_pyramids",
+      "https://en.wikipedia.org/wiki/Pyramid",
+      "بحث عام: \"Pyramids View Inn\" site:facebook.com",
+      "بحث عام: \"Pyramids View Inn\" site:instagram.com"
     ],
     "status": "ok",
-    "note": "",
+    "note": "اتفحصت 3 صفحة على الموقع",
     "checked_at": "2026-12-22",
     "last_attempt_at": "2026-12-22",
     "aliases": [
       "بيراميدز فيو",
       "بيت الاهرامات"
-    ]
+    ],
+    "pages_checked": [
+      "https://pyramidsviewinn.com/",
+      "https://pyramidsviewinn.com/about",
+      "https://pyramidsviewinn.com/contact"
+    ],
+    "contact_url": "https://pyramidsviewinn.com/contact"
   },
   {
     "id": "sofitel-cairo-el-gezirah",
@@ -334,27 +346,118 @@
         "address": "h5307@sofitel.com",
         "dept": "other",
         "dept_ar": "أخرى",
+        "email_class": "other",
         "on_site_domain": false,
         "confidence": "low",
         "source": "https://all.accor.com/hotel/5307/index.de.shtml",
-        "how": "text"
+        "found_on": "https://all.accor.com/hotel/5307/index.de.shtml",
+        "how": "jsonld",
+        "source_type": "hotel-site",
+        "page_ok": true,
+        "page_why": "كود الفندق في الرابط"
       }
     ],
     "sources": [
       "https://www.wikidata.org/wiki/Q7553762",
       "https://all.accor.com/hotel/5307/index.de.shtml",
       "https://help.accor.com/s/contact?language=en_US#x3D;de&amp;topicId&%23x3D;0TO3W000000GqhRWAS&amp;webFormId&%23x3D;a0i3W000001w35jQAA",
-      "https://all.accor.com/contact"
+      "https://all.accor.com/contact",
+      "https://all.accor.com/de/booking/advanced-search.shtml",
+      "https://all.accor.com/a/de/loyalty-program/activities-and-events.html",
+      "https://all.accor.com/a/en/loyalty-program/meetings-and-events.html?client=allheader",
+      "https://events.accor.com/de/events/private-events.html",
+      "https://events.accor.com/de.html",
+      "https://events.accor.com/de/events/meeting.html",
+      "https://events.accor.com/de/events/seminar.html",
+      "https://group.accor.com/en",
+      "بحث عام: \"Sofitel Cairo El Gezirah\"  email contact",
+      "https://sofitel.accor.com/en/hotels/0937.html",
+      "https://en.wikipedia.org/wiki/Sofitel",
+      "بحث عام: \"Sofitel Cairo El Gezirah\" site:facebook.com",
+      "بحث عام: \"Sofitel Cairo El Gezirah\" site:instagram.com"
     ],
     "status": "ok",
-    "note": "إيميل منشور على صفحة الفندق بكود الفندق (h5307) — مش مؤكد إنه مقروء من حد",
+    "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 2 إيميل مش تابع للفندق ده (عنوان مركزي للشبكة: 1، الصفحة مش صفحة الفندق: 1)",
     "checked_at": "2026-12-22",
     "last_attempt_at": "2026-12-22",
     "aliases": [
       "سوفيتيل",
       "سوفيتل الجزيرة",
       "Sofitel"
-    ]
+    ],
+    "pages_checked": [
+      "https://all.accor.com/hotel/5307/index.de.shtml",
+      "https://all.accor.com/de/booking/advanced-search.shtml",
+      "https://all.accor.com/a/de/loyalty-program/activities-and-events.html",
+      "https://all.accor.com/a/en/loyalty-program/meetings-and-events.html?client=allheader",
+      "https://events.accor.com/de/events/private-events.html",
+      "https://events.accor.com/de.html",
+      "https://events.accor.com/de/events/meeting.html",
+      "https://events.accor.com/de/events/seminar.html",
+      "https://group.accor.com/en"
+    ],
+    "dropped_emails": {
+      "عنوان مركزي للشبكة": [
+        "groupwebsite.globalcommunications@accor.com"
+      ],
+      "الصفحة مش صفحة الفندق": [
+        "sofitel.losangeles@sofitel.com"
+      ]
+    }
+  },
+  {
+    "id": "sofitel-legend-old-cataract-aswan-hotel-taqouk-mountain",
+    "name": "Sofitel Legend Old Cataract Aswan Hotel",
+    "city": "Taqouk Mountain",
+    "country": "Egypt",
+    "address": "Sofitel Legend Old Cataract Aswan Hotel, 81511, Al Fanadq Street, Taqouk Mountain, Aswan, 81529, Egypt",
+    "lat": 24.0823108,
+    "lon": 32.8877916,
+    "phone": "",
+    "phone_source": "",
+    "website": "https://sofitel.accor.com/en/hotels/1666.html",
+    "website_source": "osm",
+    "osm_url": "https://www.openstreetmap.org/way/97885476",
+    "emails": [],
+    "sources": [
+      "https://nominatim.openstreetmap.org/",
+      "https://sofitel.accor.com/en/regions/africa.html",
+      "https://sofitel.accor.com/en/meetings.html",
+      "https://sofitel.accor.com/en/magazine/news-and-events.html",
+      "https://sofitel.accor.com/en/reservations-center.html",
+      "https://all.accor.com/a/en/information/legal-conditions.html",
+      "https://help.accor.com/s/contact?language=en_US&topicId=0TO7Q000000D8mxWAC&webFormId=a0i3W000001w35jQAA",
+      "https://group.accor.com/en",
+      "بحث عام: \"Sofitel Legend Old Cataract Aswan Hotel\" Taqouk Mountain email contact",
+      "https://sofitel.accor.com/en/hotels/0937.html",
+      "https://en.wikipedia.org/wiki/Sofitel",
+      "بحث عام: \"Sofitel Legend Old Cataract Aswan Hotel\" site:facebook.com",
+      "بحث عام: \"Sofitel Legend Old Cataract Aswan Hotel\" site:instagram.com"
+    ],
+    "status": "no_email",
+    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
+    "checked_at": "2026-12-22",
+    "last_attempt_at": "2026-12-22",
+    "pages_checked": [
+      "https://sofitel.accor.com/en/regions/africa.html",
+      "https://sofitel.accor.com/en/meetings.html",
+      "https://sofitel.accor.com/en/magazine/news-and-events.html",
+      "https://sofitel.accor.com/en/reservations-center.html",
+      "https://all.accor.com/a/en/information/legal-conditions.html",
+      "https://help.accor.com/s/contact?language=en_US&topicId=0TO7Q000000D8mxWAC&webFormId=a0i3W000001w35jQAA",
+      "https://group.accor.com/en",
+      "https://group.accor.com/en",
+      "https://group.accor.com/en"
+    ],
+    "dropped_emails": {
+      "عنوان مركزي للشبكة": [
+        "groupwebsite.globalcommunications@accor.com"
+      ],
+      "الصفحة مش صفحة الفندق": [
+        "sofitel.losangeles@sofitel.com"
+      ]
+    },
+    "contact_url": "https://help.accor.com/s/contact?language=en_US&topicId=0TO7Q000000D8mxWAC&webFormId=a0i3W000001w35jQAA"
   },
   {
     "id": "steigenberger-hotel-el-tahrir-cairo-cairo",
@@ -374,45 +477,122 @@
         "address": "reservations.eltahrir@steigenberger.com",
         "dept": "reservations",
         "dept_ar": "حجوزات",
+        "email_class": "operational",
         "on_site_domain": false,
-        "confidence": "high",
+        "confidence": "low",
         "source": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo",
-        "how": "text"
+        "found_on": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo",
+        "how": "text",
+        "source_type": "hotel-site",
+        "page_ok": true,
+        "page_why": "سلج الفندق في الرابط"
       },
       {
         "address": "frontoffice.eltahrir@steigenberger.com",
         "dept": "front_office",
         "dept_ar": "استقبال",
+        "email_class": "operational",
         "on_site_domain": false,
-        "confidence": "high",
+        "confidence": "low",
         "source": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo",
-        "how": "text"
+        "found_on": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo",
+        "how": "text",
+        "source_type": "hotel-site",
+        "page_ok": true,
+        "page_why": "سلج الفندق في الرابط"
+      },
+      {
+        "address": "events.eltahrir@steigenberger.com",
+        "dept": "meetings_groups",
+        "dept_ar": "اجتماعات ومجموعات",
+        "email_class": "operational",
+        "on_site_domain": false,
+        "confidence": "low",
+        "source": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo/meeting-event",
+        "found_on": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo/meeting-event",
+        "how": "mailto",
+        "source_type": "hotel-site",
+        "page_ok": true,
+        "page_why": "سلج الفندق في الرابط"
       },
       {
         "address": "cairo.eltahrir@steigenberger.com",
         "dept": "other",
         "dept_ar": "أخرى",
+        "email_class": "other",
         "on_site_domain": false,
-        "confidence": "high",
+        "confidence": "low",
         "source": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo",
-        "how": "mailto"
+        "found_on": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo",
+        "how": "mailto",
+        "source_type": "hotel-site",
+        "page_ok": true,
+        "page_why": "سلج الفندق في الرابط"
       }
     ],
     "sources": [
       "https://nominatim.openstreetmap.org/",
       "https://www.wikidata.org/wiki/Q47429618",
       "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo",
-      "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo/location-direction"
+      "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo/location-direction",
+      "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo/meeting-event",
+      "https://hrewards.com/en/help-center/contact",
+      "https://hrewards.com/en/legal/data-protection",
+      "https://hrewards.com/en/legal/imprint",
+      "https://hrewards.com/contact (404)",
+      "https://hrewards.com/contact-us (404)",
+      "https://hrewards.com/en/contact (404)",
+      "https://hrewards.com/contactus (404)",
+      "بحث عام: \"Steigenberger Hotel El Tahrir Cairo\" Cairo email contact",
+      "https://www.microsoft.com/en-us/?msockid=08d547c61fd56f2011415ff11e5a6eda",
+      "https://www.microsoft.com/en-us?msockid=08d547c61fd56f2011415ff11e5a6eda",
+      "بحث عام: \"Steigenberger Hotel El Tahrir Cairo\" site:facebook.com",
+      "بحث عام: \"Steigenberger Hotel El Tahrir Cairo\" site:instagram.com",
+      "https://www.eventbrite.com/d/wa--seattle/events/?msockid=177915a80e0265bc0eaf0d9f0f1d6461 (405)",
+      "https://www.seattlemet.com/arts-and-culture/things-to-do-in-seattle-events/"
     ],
     "status": "ok",
-    "note": "اتجاهل 5 إيميل على نفس الموقع بتاع فنادق/إدارات تانية (مش للفندق ده)",
+    "note": "اتفحصت 8 صفحة على الموقع، واتجاهل 12 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 6، بيتقال على فندق تاني: 4، عنوان مركزي على دومين السلسلة: 1، عنوان إداري: 1)",
     "checked_at": "2026-12-22",
     "last_attempt_at": "2026-12-22",
     "aliases": [
       "ستيجنبرجر",
       "ستيجنبرجر التحرير",
       "Steigenberger"
-    ]
+    ],
+    "pages_checked": [
+      "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo",
+      "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo/meeting-event",
+      "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo/meeting-event",
+      "https://hrewards.com/en/help-center/contact",
+      "https://hrewards.com/en/help-center/contact",
+      "https://hrewards.com/en/legal/data-protection",
+      "https://hrewards.com/en/legal/data-protection",
+      "https://hrewards.com/en/legal/imprint"
+    ],
+    "dropped_emails": {
+      "بيتقال على فندق تاني": [
+        "groupdesk@deutschehospitality.com",
+        "groupdesk@int.hworld.com",
+        "reservations.cecil@steigenberger.com",
+        "reservations.pyramids@steigenberger.com"
+      ],
+      "عنوان مركزي على دومين السلسلة": [
+        "service@hrewards.com"
+      ],
+      "عنوان إداري": [
+        "dpo@hworld.com"
+      ],
+      "الصفحة مش صفحة الفندق": [
+        "eu-representative@hrewards.com",
+        "datenschutz@deutschehospitality.com",
+        "update@news.steigenberger.com",
+        "dataprivacyapac@hworld.com",
+        "liwenguang3@huawei.com",
+        "rsvn@maxxjeju.com"
+      ]
+    },
+    "contact_url": "https://hrewards.com/en/help-center/contact"
   },
   {
     "id": "the-nile-ritz-carlton-cairo-cairo",
@@ -433,16 +613,38 @@
       "https://www.wikidata.org/wiki/Q54887660",
       "https://www.ritzcarlton.com/en/hotels/cairz-the-nile-ritz-carlton-cairo/overview/",
       "https://www.ritzcarlton.com/en/about-the-ritz-carlton/",
-      "https://www.ritzcarlton.com/contact"
+      "https://www.ritzcarlton.com/contact",
+      "https://www.ritzcarlton.com/en/reservations/",
+      "https://www.ritzcarlton.com/en/hotels-and-resorts/meetings-and-celebrations/",
+      "https://www.ritzcarlton.com/en/hotels/cairz-the-nile-ritz-carlton-cairo/events/",
+      "https://www.ritzcarlton.com/en/reserve/",
+      "https://ritzcarlton.com/contact (404)",
+      "https://ritzcarlton.com/contact-us (404)",
+      "https://ritzcarlton.com/en/contact (404)",
+      "https://ritzcarlton.com/contactus (404)",
+      "https://r.jina.ai/https://www.ritzcarlton.com/en/hotels/cairz-the-nile-ritz-carlton-cairo/overview/",
+      "بحث عام: \"The Nile Ritz-Carlton, Cairo\" Cairo email contact",
+      "https://en.wikipedia.org/wiki/The",
+      "https://dictionary.cambridge.org/dictionary/english/the",
+      "بحث عام: \"The Nile Ritz-Carlton, Cairo\" site:facebook.com",
+      "بحث عام: \"The Nile Ritz-Carlton, Cairo\" site:instagram.com"
     ],
     "status": "no_email",
-    "note": "الموقع اتفتح بس مفيش إيميل منشور عليه (غالبًا بيستخدم فورم)",
+    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم)",
     "checked_at": "2026-12-22",
     "last_attempt_at": "2026-12-22",
     "aliases": [
       "ريتز كارلتون",
       "ريتز",
       "Ritz Carlton"
+    ],
+    "pages_checked": [
+      "https://www.ritzcarlton.com/en/hotels/cairz-the-nile-ritz-carlton-cairo/overview/",
+      "https://www.ritzcarlton.com/en/reservations/",
+      "https://www.ritzcarlton.com/en/hotels-and-resorts/meetings-and-celebrations/",
+      "https://www.ritzcarlton.com/en/about-the-ritz-carlton/",
+      "https://www.ritzcarlton.com/en/hotels/cairz-the-nile-ritz-carlton-cairo/events/",
+      "https://www.ritzcarlton.com/en/reserve/"
     ]
   }
 ]
