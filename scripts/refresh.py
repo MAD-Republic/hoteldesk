@@ -55,6 +55,10 @@ JUNK_DOMAINS = {
     "squarespace.com", "shopify.com", "cloudflare.com", "gstatic.com", "googleapis.com",
 }
 JUNK_LOCAL = {"your", "yourname", "name", "email", "user", "username", "test", "example", "someone", "abc"}
+# عناوين إدارية/مؤسسية مش بتاعة الفندق نفسه — مبتتحسبش كإيميل تواصل للفندق
+CORPORATE_LOCAL = {"privacy", "dataprivacy", "data.privacy", "dpo", "legal", "abuse", "webmaster",
+                   "press", "media", "careers", "jobs", "hr", "investor", "investors", "sustainability",
+                   "globalcommunications", "groupwebsite", "corporate", "unsubscribe", "newsletter"}
 ASSET_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".css", ".js", ".ico", ".woff", ".woff2", ".ttf")
 
 HOTEL_TYPES = {"hotel", "resort", "guest_house", "motel", "hostel", "apartment", "chalet"}
@@ -578,8 +582,14 @@ def scrape_hotel(row):
 
     def belongs(e):
         """الإيميل بتاع الفندق ده؟ لازم إما يطابق اسمه، أو يكون على دومين موقعه نفسه.
-        مفيش تخمين: أي إيميل مش واحد من الاتنين بيتشال."""
+        مفيش تخمين: أي إيميل مش واحد من الاتنين بيتشال. والعناوين الإدارية مبتتحسبش."""
         local = e["address"].split("@")[0]
+        if local.lower() in CORPORATE_LOCAL or re.sub(r"[^a-z]", "", local.lower()) in CORPORATE_LOCAL:
+            return False
+        if e.get("source_type") in ("search-page", "search-snippet"):
+            dom_reg = registrable(e["address"].split("@")[-1])
+            if dom_reg != site_reg and not property_match(local, tokens):
+                return False
         if property_match(local, tokens):
             return True
         if registrable(e["address"].split("@")[-1]) == site_reg:

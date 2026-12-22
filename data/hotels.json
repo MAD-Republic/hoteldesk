@@ -225,17 +225,6 @@
         "source_type": "hotel-site"
       },
       {
-        "address": "data.privacy@kempinski.com",
-        "dept": "other",
-        "dept_ar": "أخرى",
-        "on_site_domain": true,
-        "confidence": "high",
-        "source": "https://www.kempinski.com/en/privacy-policy",
-        "found_on": "https://www.kempinski.com/en/privacy-policy",
-        "how": "text",
-        "source_type": "hotel-site"
-      },
-      {
         "address": "pr.corporate@kempinski.com",
         "dept": "marketing",
         "dept_ar": "تسويق",
