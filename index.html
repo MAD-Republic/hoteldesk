@@ -73,6 +73,13 @@
   .em .dept{font-size:10.5px;color:var(--acc);background:rgba(46,230,168,.1);border:1px solid rgba(46,230,168,.25);
             padding:2px 7px;border-radius:999px;white-space:nowrap}
   .em .dept.low{color:var(--warn);background:rgba(245,185,66,.1);border-color:rgba(245,185,66,.3)}
+  .em .dept.nonop{color:var(--mut);background:rgba(152,162,179,.1);border-color:rgba(152,162,179,.28)}
+  .nonop{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+  .nonop > summary{cursor:pointer;font-size:11.5px;color:var(--mut);list-style:none}
+  .nonop > summary::-webkit-details-marker{display:none}
+  .nonop > summary:before{content:"▸ ";display:inline-block;width:12px}
+  .nonop[open] > summary:before{content:"▾ "}
+  .nonop .em{opacity:.9}
   .em .src{font-size:10.5px;color:var(--mut)}
   .copy{flex:0 0 auto;background:none;border:1px solid var(--line);color:var(--mut);border-radius:9px;
         padding:6px 9px;font-size:11.5px;font-family:inherit;cursor:pointer}
@@ -340,6 +347,7 @@ const STATUS = {
 
 function emailRow(e){
   const manual = e.confidence === "manual" || e.source === "إدخال يدوي" || e.source === "فاوتشر حجز";
+  const cls = e.email_class || "other";
   const stype = e.source_type || (e.source === "فاوتشر حجز" ? "voucher" : "hotel-site");
   const typeLabel = stype === "voucher" ? "فاوتشر حجز"
     : stype === "search-snippet" ? "نتيجة بحث"
@@ -368,12 +376,24 @@ function emailRow(e){
     <div class="body">
       <div class="addr mono" style="background:none;border:0;padding:0">${esc(e.address)}</div>
       <div class="meta">
-        <span class="dept ${low?"low":""}">${esc(e.dept_ar||"أخرى")}${low?" · مش مؤكد":""}</span>
+        <span class="dept ${cls==="non_operational"?"nonop":""}${low?" low":""}">${esc(e.dept_ar||"أخرى")}${cls==="non_operational"?" · إداري":""}${low?" · مش مؤكد":""}</span>
         <span class="src ltr" style="direction:ltr;text-align:left">${srcHtml}</span>
       </div>
     </div>
     <button class="copy" data-copy="${esc(e.address)}">نسخ</button>
   </div>`;
+}
+
+/* تقسيم الإيميلات: التشغيلي الأول، والإداري في قسم مطوي */
+function emailGroups(emails){
+  const op=[], other=[], nonop=[];
+  for(const e of emails){
+    const c = e.email_class || "other";
+    if(c === "operational") op.push(e);
+    else if(c === "non_operational") nonop.push(e);
+    else other.push(e);
+  }
+  return {op, other, nonop};
 }
 
 function card(r){
@@ -386,10 +406,15 @@ function card(r){
   const isLocal = LOCAL.some(l=>l.id===r.id) && !DB.some(d=>d.id===r.id);
 
   let emailsHtml;
+  const groups = emailGroups(emails);
   if(emails.length){
-    emailsHtml = `<div class="emails">${emails.map(emailRow).join("")}</div>
+    const main = groups.op.concat(groups.other);
+    const nonopHtml = groups.nonop.length
+      ? `<details class="nonop"><summary>عناوين إدارية (${groups.nonop.length}) — مش للتواصل التشغيلي</summary>${groups.nonop.map(emailRow).join("")}</details>`
+      : "";
+    emailsHtml = `<div class="emails">${main.map(emailRow).join("")}${nonopHtml}</div>
       <div class="row" style="margin-top:8px">
-        <button class="btn small" data-copyall="${esc(r.id)}">نسخ كل الإيميلات</button>
+        <button class="btn small" data-copyall="${esc(r.id)}">نسخ إيميلات التواصل</button>
         <span class="small muted">آخر تحقق: ${checked}</span>
       </div>`;
   } else {
@@ -444,7 +469,7 @@ function card(r){
         `<span class="muted small">مفيش موقع معروف — ضيفه من البحث على الإنترنت</span>`}</div>
     </div>
     <div class="sec">
-      <div class="sech">إيميلات الأقسام ${emails.length? `<span class="badge num">${emails.length}</span>`:""}</div>
+      <div class="sech">إيميلات الأقسام ${emails.length? `<span class="badge num">${groups.op.length? groups.op.length+" تشغيلي · ":""}${emails.length}</span>`:""}</div>
       ${emailsHtml}
     </div>
     ${r.osm_url? `<div class="row small" style="margin-top:8px"><a href="${esc(r.osm_url)}" target="_blank" rel="noopener">على الخريطة</a></div>`:""}
@@ -632,7 +657,7 @@ function exportJson(){
 }
 function exportCsv(){
   const rows = allRows();
-  const head = ["name","city","phone","website","email","dept","confidence","email_source","status","checked_at","note"];
+  const head = ["name","city","phone","website","email","dept","class","confidence","email_source","status","checked_at","note"];
   const q = s => `"${String(s??"").replace(/"/g,'""')}"`;
   const lines = [head.join(",")];
   for(const r of rows){
@@ -640,7 +665,7 @@ function exportCsv(){
       lines.push([r.name,r.city,r.phone||r.phone_alt||"",r.website||"","","","","",r.status,(r.checked_at||r.last_attempt_at||""),r.note||""].map(q).join(","));
     } else {
       for(const e of r.emails){
-        lines.push([r.name,r.city,r.phone||"",r.website||"",e.address,e.dept_ar||e.dept,e.confidence,e.source||"",r.status,(r.checked_at||r.last_attempt_at||""),r.note||""].map(q).join(","));
+        lines.push([r.name,r.city,r.phone||"",r.website||"",e.address,e.dept_ar||e.dept,e.email_class||"other",e.confidence,e.source||"",r.status,(r.checked_at||r.last_attempt_at||""),r.note||""].map(q).join(","));
       }
     }
   }
@@ -656,7 +681,7 @@ function wire(){
   document.querySelectorAll("[data-copyall]").forEach(b=>{
     b.onclick = ()=>{
       const r = allRows().find(x=>x.id===b.getAttribute("data-copyall"));
-      if(r) copyText((r.emails||[]).map(e=>e.address).join(", "), b);
+      if(r) copyText((r.emails||[]).filter(e=>(e.email_class||"other")!=="non_operational").map(e=>e.address).join(", "), b);
     };
   });
   document.querySelectorAll("[data-open]").forEach(el=>{
