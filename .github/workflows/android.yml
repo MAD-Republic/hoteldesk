@@ -48,6 +48,26 @@ jobs:
           echo "--- الملفات اللي دخلت الـ APK ---"
           find android/app/src/main/assets/www -type f -exec ls -l {} \;
 
+      # مفتاح توقيع ثابت بين التشغيلات، عشان النسخ الجديدة تتركب فوق القديمة
+      - name: استرجاع مفتاح التوقيع
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+
+      - name: إنشاء مفتاح التوقيع لو مش موجود
+        run: |
+          set -e
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            mkdir -p "$HOME/.android"
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -keypass android -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          else
+            echo "المفتاح موجود من تشغيل سابق"
+          fi
+
       - name: تجهيز Gradle
         uses: gradle/actions/setup-gradle@v4
         with:

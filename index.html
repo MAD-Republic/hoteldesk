@@ -232,34 +232,56 @@ function renderInfo(){
 }
 
 /* ---------- بحث ---------- */
-function score(row, q){
-  const nq = norm(q);
-  if(!nq) return 0;
-  const name = norm(row.name), city = norm(row.city||""), addr = norm(row.address||"");
-  const doms = (row.emails||[]).map(e=>norm(e.address.split("@")[1]||"")).join(" ");
-  const alias = norm((row.aliases||[]).join(" "));
-  const hay = [name, city, addr, doms, alias].join(" | ");
+/* كل كلمة في الاستعلام لازم تتطابق مع كلمة في اسم الفندق أو أسمائه البديلة أو مدينته أو بلده.
+   التطابق بادئة (prefix) والترتيب مش مهم، فـ«kempin» و«four point» و«hilton zamalek» بيشتغلوا. */
+function rowIndex(row){
+  return {
+    name:    tokens(row.name || ""),
+    alias:   (row.aliases || []).reduce((acc, a) => acc.concat(tokens(a)), []),
+    city:    tokens(row.city || ""),
+    country: tokens(row.country || "")
+  };
+}
+function hasPrefix(words, t){
+  for(const w of words){ if(w.startsWith(t)) return true; }
+  return false;
+}
+function matchScore(row, qt, nq){
+  const idx = rowIndex(row);
+  let inName = 0, inAlias = 0, inCity = 0, inCountry = 0;
+  for(const t of qt){
+    if(hasPrefix(idx.name, t)) inName++;
+    else if(hasPrefix(idx.alias, t)) inAlias++;
+    else if(hasPrefix(idx.city, t)) inCity++;
+    else if(hasPrefix(idx.country, t)) inCountry++;
+    else return 0;                      // كلمة مش موجودة في الفندق → مش نتيجة
+  }
+  const name = norm(row.name || "");
+  const aliasFull = (row.aliases || []).map(norm);
   let s = 0;
-  if(name === nq) s += 100;
-  if(name.startsWith(nq)) s += 60;
-  if(name.includes(nq)) s += 40;
-  if(city.includes(nq)) s += 12;
-  if(hay.includes(nq)) s += 8;
-  const qt = tokens(q), nt = tokens(row.name + " " + (row.aliases||[]).join(" "));
-  let hit = 0;
-  for(const t of qt){ if(nt.some(x=>x.startsWith(t))) hit++; }
-  const firstHit = qt.length && nt.some(x=>x.startsWith(qt[0]));
-  if(!firstHit || hit/qt.length < 0.5) return 0;   // المدينة لوحدها مش كفاية
-  s += (hit/qt.length)*30;
-  if((row.emails||[]).length) s += 4;
+  if(name === nq) s += 1000;                              // الاسم بالظبط
+  else if(name.startsWith(nq)) s += 600;                   // الاسم بيبدأ بالاستعلام
+  else if(inName === qt.length) s += 400;                  // كل الكلمات في الاسم
+  else if(aliasFull.includes(nq)) s += 360;                // اسم بديل بالظبط
+  else if(aliasFull.some(a => a.startsWith(nq))) s += 320;  // الاسم البديل بيبدأ بالاستعلام
+  else if(inName) s += 240;                                // بعض الكلمات في الاسم
+  else if(inAlias) s += 160;                               // كلمات في الاسم البديل
+  else if(inCity) s += 100;                                // المدينة
+  else if(inCountry) s += 60;                              // البلد
+  s += inName*20 + inAlias*12 + inCity*6 + inCountry*2;
+  if((row.emails || []).length) s += 3;                    // الأفضلية للي عنده إيميل
   return s;
 }
 
 function search(q){
   const rows = allRows();
-  if(!norm(q)) return [];
-  return rows.map(r=>({r, s:score(r,q)})).filter(x=>x.s>10)
-             .sort((a,b)=>b.s-a.s).map(x=>x.r);
+  const qt = tokens(q);
+  if(!qt.length) return [];
+  const nq = norm(q);
+  return rows.map(r => ({r, s: matchScore(r, qt, nq)}))
+             .filter(x => x.s > 0)
+             .sort((a,b) => (b.s - a.s) || norm(a.r.name).localeCompare(norm(b.r.name)))
+             .map(x => x.r);
 }
 
 /* ---------- عرض ---------- */
@@ -371,7 +393,7 @@ function renderHome(){
 function renderResults(q){
   const out = document.getElementById("out");
   const hits = search(q);
-  const box = `<div class="small muted" style="margin:6px 2px 4px">نتائج البحث عن «${esc(q)}»</div>`;
+  const box = `<div class="small muted" style="margin:6px 2px 4px">نتائج البحث عن «${esc(q)}» — <span class="num">${hits.length}</span> نتيجة</div>`;
   if(hits.length){
     out.innerHTML = box + hits.map(card).join("") + liveBox(q, true);
   } else {
