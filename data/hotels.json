@@ -1,0 +1,338 @@
+[
+  {
+    "id": "four-seasons-hotel-cairo-at-nile-plaza-cairo",
+    "name": "Four Seasons Hotel Cairo at Nile Plaza",
+    "city": "Cairo",
+    "country": "Egypt",
+    "address": "Four Seasons Hotel Cairo at Nile Plaza, 1089, Kornish Al Nil Street, Garden City, Al Manyal, Cairo, 11519, Egypt",
+    "lat": 30.0362273,
+    "lon": 31.2293727,
+    "phone": "+20227917000",
+    "phone_source": "wikidata",
+    "website": "https://www.fourseasons.com/caironp",
+    "website_source": "osm",
+    "osm_url": "https://www.openstreetmap.org/node/9612802978",
+    "emails": [],
+    "sources": [
+      "https://nominatim.openstreetmap.org/",
+      "https://www.wikidata.org/wiki/Q3079995",
+      "https://www.fourseasons.com/caironp"
+    ],
+    "status": "stale",
+    "note": "الموقع رفض الوصول (403) ومفيش إيميل منشور",
+    "checked_at": "",
+    "last_attempt_at": "2026-12-22",
+    "aliases": [
+      "فور سيزونز",
+      "فور سيزون النيل",
+      "Four Seasons"
+    ]
+  },
+  {
+    "id": "hilton-cairo-zamalek-residences-zamalek",
+    "name": "Hilton Cairo Zamalek Residences",
+    "city": "Zamalek",
+    "country": "Egypt",
+    "address": "Hilton Cairo Zamalek Residences, 21, Mohamed Mazhar Street, Mohamed Mazhar, Zamalek, Cairo, 11568, Egypt",
+    "lat": 30.0676653,
+    "lon": 31.2225725,
+    "phone": "+20227370055",
+    "phone_source": "osm",
+    "website": "https://www.hilton.com/en/hotels/caizrhi-hilton-cairo-zamalek-residences",
+    "website_source": "osm",
+    "osm_url": "https://www.openstreetmap.org/way/241108720",
+    "emails": [],
+    "sources": [
+      "https://nominatim.openstreetmap.org/",
+      "https://www.hilton.com/en/hotels/caizrhi-hilton-cairo-zamalek-residences",
+      "https://r.jina.ai/https://www.hilton.com/en/hotels/caizrhi-hilton-cairo-zamalek-residences"
+    ],
+    "status": "stale",
+    "note": "الموقع رفض الوصول (403) ومفيش إيميل منشور",
+    "checked_at": "",
+    "last_attempt_at": "2026-12-22",
+    "aliases": [
+      "هيلتون",
+      "هيلتون الزمالك",
+      "Hilton"
+    ]
+  },
+  {
+    "id": "intercontinental-cairo-semiramis-an-ihg-hotel-cairo",
+    "name": "InterContinental Cairo Semiramis, an IHG Hotel",
+    "city": "Cairo",
+    "country": "Egypt",
+    "address": "InterContinental Cairo Semiramis, an IHG Hotel, Kamal Al Din Hussain Street, Qasr Al Doubara, Bab al Luq, Cairo, 11519, Egypt",
+    "lat": 30.0428649,
+    "lon": 31.2322607,
+    "phone": "",
+    "phone_source": "",
+    "website": "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail",
+    "website_source": "osm",
+    "osm_url": "https://www.openstreetmap.org/way/768018735",
+    "emails": [
+      {
+        "address": "info.semiramisic@ihg.com",
+        "dept": "info",
+        "dept_ar": "عام",
+        "on_site_domain": true,
+        "confidence": "high",
+        "source": "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail",
+        "how": "text"
+      }
+    ],
+    "sources": [
+      "https://nominatim.openstreetmap.org/",
+      "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail",
+      "https://r.jina.ai/https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail"
+    ],
+    "status": "ok",
+    "note": "",
+    "checked_at": "2026-12-22",
+    "last_attempt_at": "2026-12-22",
+    "phone_alt": "18884246835",
+    "phone_note": "رقم من الموقع — ممكن يكون خط الحجز المركزي مش الفندق",
+    "aliases": [
+      "انتركونتيننتال",
+      "سيميراميس",
+      "InterContinental"
+    ]
+  },
+  {
+    "id": "kempinski-nile-hotel-garden-city-cairo-cairo",
+    "name": "Kempinski Nile Hotel Garden City Cairo",
+    "city": "Cairo",
+    "country": "Egypt",
+    "address": "Kempinski Nile Hotel Garden City Cairo, 12, Ahmed Pasha Street, Garden City, Bab al Luq, Cairo, 11241, Egypt",
+    "lat": 30.0387215,
+    "lon": 31.2308501,
+    "phone": "+20227980000",
+    "phone_source": "wikidata",
+    "website": "https://www.kempinski.com/en/cairo/nile-hotel/",
+    "website_source": "osm",
+    "osm_url": "https://www.openstreetmap.org/relation/10736855",
+    "emails": [
+      {
+        "address": "reservation.cairo@kempinski.com",
+        "dept": "reservations",
+        "dept_ar": "حجوزات",
+        "on_site_domain": true,
+        "confidence": "high",
+        "source": "https://www.kempinski.com/en/nile-hotel",
+        "how": "text"
+      },
+      {
+        "address": "reservations.cairo@kempinski.com",
+        "dept": "reservations",
+        "dept_ar": "حجوزات",
+        "on_site_domain": true,
+        "confidence": "high",
+        "source": "https://www.kempinski.com/en/nile-hotel",
+        "how": "text"
+      },
+      {
+        "address": "meetings.cairo@kempinski.com",
+        "dept": "sales_events",
+        "dept_ar": "مبيعات وفعاليات",
+        "on_site_domain": true,
+        "confidence": "high",
+        "source": "https://www.kempinski.com/en/nile-hotel",
+        "how": "text"
+      },
+      {
+        "address": "restaurant.cairo@kempinski.com",
+        "dept": "other",
+        "dept_ar": "أخرى",
+        "on_site_domain": true,
+        "confidence": "high",
+        "source": "https://www.kempinski.com/en/nile-hotel",
+        "how": "text"
+      }
+    ],
+    "sources": [
+      "https://nominatim.openstreetmap.org/",
+      "https://www.wikidata.org/wiki/Q63384061",
+      "https://www.kempinski.com/en/nile-hotel",
+      "https://www.kempinski.com/en/about-us",
+      "https://www.kempinski.com/en/contact-us"
+    ],
+    "status": "ok",
+    "note": "اتجاهل 6 إيميل على نفس الموقع بتاع فنادق/إدارات تانية (مش للفندق ده)",
+    "checked_at": "2026-12-22",
+    "last_attempt_at": "2026-12-22",
+    "aliases": [
+      "كمبينسكي",
+      "كمبينسكي النيل",
+      "Kempinski"
+    ]
+  },
+  {
+    "id": "pyramids-view-inn-giza",
+    "name": "Pyramids View Inn",
+    "city": "Giza",
+    "country": "Egypt",
+    "address": "Pyramids View Inn, Abou Al Houl Al Syahi Western Street, Kom al Akhdar, Giza, Aj Jiza, 12125, Egypt",
+    "lat": 29.9748143,
+    "lon": 31.1411423,
+    "phone": "+201024732934",
+    "phone_source": "site",
+    "website": "https://pyramidsviewinn.com",
+    "website_source": "osm",
+    "osm_url": "https://www.openstreetmap.org/way/1044737936",
+    "emails": [
+      {
+        "address": "samy@pyramidsviewinn.com",
+        "dept": "other",
+        "dept_ar": "أخرى",
+        "on_site_domain": true,
+        "confidence": "high",
+        "source": "https://pyramidsviewinn.com/",
+        "how": "mailto"
+      }
+    ],
+    "sources": [
+      "https://nominatim.openstreetmap.org/",
+      "https://www.wikidata.org/wiki/Q111400505",
+      "https://pyramidsviewinn.com/",
+      "https://pyramidsviewinn.com/about",
+      "https://pyramidsviewinn.com/contact"
+    ],
+    "status": "ok",
+    "note": "",
+    "checked_at": "2026-12-22",
+    "last_attempt_at": "2026-12-22",
+    "aliases": [
+      "بيراميدز فيو",
+      "بيت الاهرامات"
+    ]
+  },
+  {
+    "id": "sofitel-cairo-el-gezirah",
+    "name": "Sofitel Cairo El Gezirah",
+    "city": "",
+    "country": "",
+    "address": "",
+    "lat": 0,
+    "lon": 0,
+    "phone": "+20227373737",
+    "phone_source": "wikidata",
+    "website": "https://all.accor.com/hotel/5307/index.de.shtml",
+    "website_source": "wikidata",
+    "osm_url": "",
+    "emails": [
+      {
+        "address": "h5307@sofitel.com",
+        "dept": "other",
+        "dept_ar": "أخرى",
+        "on_site_domain": false,
+        "confidence": "low",
+        "source": "https://all.accor.com/hotel/5307/index.de.shtml",
+        "how": "text"
+      }
+    ],
+    "sources": [
+      "https://www.wikidata.org/wiki/Q7553762",
+      "https://all.accor.com/hotel/5307/index.de.shtml",
+      "https://help.accor.com/s/contact?language=en_US#x3D;de&amp;topicId&%23x3D;0TO3W000000GqhRWAS&amp;webFormId&%23x3D;a0i3W000001w35jQAA",
+      "https://all.accor.com/contact"
+    ],
+    "status": "ok",
+    "note": "",
+    "checked_at": "2026-12-22",
+    "last_attempt_at": "2026-12-22",
+    "aliases": [
+      "سوفيتيل",
+      "سوفيتل الجزيرة",
+      "Sofitel"
+    ]
+  },
+  {
+    "id": "steigenberger-hotel-el-tahrir-cairo-cairo",
+    "name": "Steigenberger Hotel El Tahrir Cairo",
+    "city": "Cairo",
+    "country": "Egypt",
+    "address": "Steigenberger Hotel El Tahrir Cairo, 2, Champollion Street, Al Ismalia, Al-Azbakeya, Cairo, 11956, Egypt",
+    "lat": 30.047163,
+    "lon": 31.2355616,
+    "phone": "+20225750777",
+    "phone_source": "wikidata",
+    "website": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo",
+    "website_source": "wikidata",
+    "osm_url": "https://www.openstreetmap.org/way/505207330",
+    "emails": [
+      {
+        "address": "reservations.eltahrir@steigenberger.com",
+        "dept": "reservations",
+        "dept_ar": "حجوزات",
+        "on_site_domain": false,
+        "confidence": "high",
+        "source": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo",
+        "how": "text"
+      },
+      {
+        "address": "frontoffice.eltahrir@steigenberger.com",
+        "dept": "front_office",
+        "dept_ar": "استقبال",
+        "on_site_domain": false,
+        "confidence": "high",
+        "source": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo",
+        "how": "text"
+      },
+      {
+        "address": "cairo.eltahrir@steigenberger.com",
+        "dept": "other",
+        "dept_ar": "أخرى",
+        "on_site_domain": false,
+        "confidence": "high",
+        "source": "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo",
+        "how": "mailto"
+      }
+    ],
+    "sources": [
+      "https://nominatim.openstreetmap.org/",
+      "https://www.wikidata.org/wiki/Q47429618",
+      "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo",
+      "https://hrewards.com/en/steigenberger-hotel-el-tahrir-cairo/location-direction"
+    ],
+    "status": "ok",
+    "note": "اتجاهل 5 إيميل على نفس الموقع بتاع فنادق/إدارات تانية (مش للفندق ده)",
+    "checked_at": "2026-12-22",
+    "last_attempt_at": "2026-12-22",
+    "aliases": [
+      "ستيجنبرجر",
+      "ستيجنبرجر التحرير",
+      "Steigenberger"
+    ]
+  },
+  {
+    "id": "the-nile-ritz-carlton-cairo-cairo",
+    "name": "The Nile Ritz-Carlton, Cairo",
+    "city": "Cairo",
+    "country": "Egypt",
+    "address": "The Nile Ritz-Carlton, Cairo, Wasem Hassn Street, Al Ismalia, Bab al Luq, Cairo, 11556, Egypt",
+    "lat": 30.0458564,
+    "lon": 31.2323645,
+    "phone": "+20225778899",
+    "phone_source": "wikidata",
+    "website": "https://www.ritzcarlton.com/en/hotels/middle-east/cairo",
+    "website_source": "wikidata",
+    "osm_url": "https://www.openstreetmap.org/way/30925785",
+    "emails": [],
+    "sources": [
+      "https://nominatim.openstreetmap.org/",
+      "https://www.wikidata.org/wiki/Q54887660",
+      "https://www.ritzcarlton.com/en/hotels/cairz-the-nile-ritz-carlton-cairo/overview/",
+      "https://www.ritzcarlton.com/en/about-the-ritz-carlton/",
+      "https://www.ritzcarlton.com/contact"
+    ],
+    "status": "no_email",
+    "note": "الموقع اتفتح بس مفيش إيميل منشور عليه (غالبًا بيستخدم فورم)",
+    "checked_at": "2026-12-22",
+    "last_attempt_at": "2026-12-22",
+    "aliases": [
+      "ريتز كارلتون",
+      "ريتز",
+      "Ritz Carlton"
+    ]
+  }
+]
