@@ -382,12 +382,13 @@
       "https://sofitel.accor.com/en/hotels/0937.html",
       "https://en.wikipedia.org/wiki/Sofitel",
       "بحث عام: \"Sofitel Cairo El Gezirah\" site:facebook.com",
-      "بحث عام: \"Sofitel Cairo El Gezirah\" site:instagram.com"
+      "بحث عام: \"Sofitel Cairo El Gezirah\" site:instagram.com",
+      "https://www.sofitel-chicago.com/"
     ],
     "status": "ok",
     "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 2 إيميل مش تابع للفندق ده (عنوان مركزي للشبكة: 1، الصفحة مش صفحة الفندق: 1)",
-    "checked_at": "2026-12-22",
-    "last_attempt_at": "2026-12-22",
+    "checked_at": "2026-12-23",
+    "last_attempt_at": "2026-12-23",
     "aliases": [
       "سوفيتيل",
       "سوفيتل الجزيرة",
@@ -409,7 +410,7 @@
         "groupwebsite.globalcommunications@accor.com"
       ],
       "الصفحة مش صفحة الفندق": [
-        "sofitel.losangeles@sofitel.com"
+        "sofitelchicago@sofitel.com"
       ]
     }
   },
@@ -440,12 +441,13 @@
       "https://sofitel.accor.com/en/hotels/0937.html",
       "https://en.wikipedia.org/wiki/Sofitel",
       "بحث عام: \"Sofitel Legend Old Cataract Aswan Hotel\" site:facebook.com",
-      "بحث عام: \"Sofitel Legend Old Cataract Aswan Hotel\" site:instagram.com"
+      "بحث عام: \"Sofitel Legend Old Cataract Aswan Hotel\" site:instagram.com",
+      "https://www.sofitel-chicago.com/"
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-22",
-    "last_attempt_at": "2026-12-22",
+    "checked_at": "2026-12-23",
+    "last_attempt_at": "2026-12-23",
     "pages_checked": [
       "https://sofitel.accor.com/en/regions/africa.html",
       "https://sofitel.accor.com/en/meetings.html",
@@ -462,7 +464,7 @@
         "groupwebsite.globalcommunications@accor.com"
       ],
       "الصفحة مش صفحة الفندق": [
-        "sofitel.losangeles@sofitel.com"
+        "sofitelchicago@sofitel.com"
       ]
     },
     "contact_url": "https://help.accor.com/s/contact?language=en_US&topicId=0TO7Q000000D8mxWAC&webFormId=a0i3W000001w35jQAA"
@@ -557,12 +559,14 @@
       "بحث عام: \"Steigenberger Hotel El Tahrir Cairo\" site:facebook.com",
       "بحث عام: \"Steigenberger Hotel El Tahrir Cairo\" site:instagram.com",
       "https://www.eventbrite.com/d/wa--seattle/events/?msockid=177915a80e0265bc0eaf0d9f0f1d6461 (405)",
-      "https://www.seattlemet.com/arts-and-culture/things-to-do-in-seattle-events/"
+      "https://www.seattlemet.com/arts-and-culture/things-to-do-in-seattle-events/",
+      "https://www.hotelcleveland.com/ (403)",
+      "https://www.hotels.com/?msockid=0b9fd5ac74b762432fbbcd9475fe639d (ERR)"
     ],
     "status": "ok",
     "note": "اتفحصت 8 صفحة على الموقع، واتجاهل 12 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 6، بيتقال على فندق تاني: 4، عنوان مركزي على دومين السلسلة: 1، عنوان إداري: 1)",
-    "checked_at": "2026-12-22",
-    "last_attempt_at": "2026-12-22",
+    "checked_at": "2026-12-23",
+    "last_attempt_at": "2026-12-23",
     "aliases": [
       "ستيجنبرجر",
       "ستيجنبرجر التحرير",
@@ -639,8 +643,8 @@
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم)",
-    "checked_at": "2026-12-22",
-    "last_attempt_at": "2026-12-22",
+    "checked_at": "2026-12-23",
+    "last_attempt_at": "2026-12-23",
     "aliases": [
       "ريتز كارلتون",
       "ريتز",
