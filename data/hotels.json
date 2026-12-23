@@ -28,8 +28,8 @@
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-22",
-    "last_attempt_at": "2026-12-22",
+    "checked_at": "2026-12-23",
+    "last_attempt_at": "2026-12-23",
     "aliases": [
       "فور سيزونز",
       "فور سيزون النيل",
@@ -66,12 +66,14 @@
       "https://r.jina.ai/https://www.hilton.com/contact-us",
       "بحث عام: \"Hilton Cairo Zamalek Residences\" Zamalek email contact",
       "بحث عام: \"Hilton Cairo Zamalek Residences\" site:facebook.com",
-      "بحث عام: \"Hilton Cairo Zamalek Residences\" site:instagram.com"
+      "بحث عام: \"Hilton Cairo Zamalek Residences\" site:instagram.com",
+      "https://www.hotelfortdesmoines.com/",
+      "https://en.wikipedia.org/wiki/Hilton_Hotels_%26_Resorts"
     ],
     "status": "no_email",
-    "note": "اتفحصت 3 صفحة على الموقع ومفيش إيميل منشور",
-    "checked_at": "2026-12-22",
-    "last_attempt_at": "2026-12-22",
+    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 1 إيميل مش تابع للفندق ده",
+    "checked_at": "2026-12-23",
+    "last_attempt_at": "2026-12-23",
     "aliases": [
       "هيلتون",
       "هيلتون الزمالك",
@@ -82,7 +84,12 @@
       "https://www.hilton.com/contact",
       "https://www.hilton.com/contact-us"
     ],
-    "contact_url": "https://www.hilton.com/contact"
+    "contact_url": "https://www.hilton.com/contact",
+    "dropped_emails": {
+      "الصفحة مش صفحة الفندق": [
+        "hfdmsales@firsthospitality.com"
+      ]
+    }
   },
   {
     "id": "intercontinental-cairo-semiramis-an-ihg-hotel-cairo",
@@ -128,8 +135,8 @@
     ],
     "status": "ok",
     "note": "اتفحصت 3 صفحة على الموقع",
-    "checked_at": "2026-12-22",
-    "last_attempt_at": "2026-12-22",
+    "checked_at": "2026-12-23",
+    "last_attempt_at": "2026-12-23",
     "phone_alt": "18884246835",
     "phone_note": "رقم من الموقع — ممكن يكون خط الحجز المركزي مش الفندق",
     "aliases": [
@@ -231,12 +238,13 @@
       "https://en.wikipedia.org/wiki/Kempinski",
       "https://de.wikipedia.org/wiki/Kempinski",
       "بحث عام: \"Kempinski Nile Hotel Garden City Cairo\" site:facebook.com",
-      "بحث عام: \"Kempinski Nile Hotel Garden City Cairo\" site:instagram.com"
+      "بحث عام: \"Kempinski Nile Hotel Garden City Cairo\" site:instagram.com",
+      "https://kempinski.pinpointhq.com/"
     ],
     "status": "ok",
     "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 7 إيميل مش تابع للفندق ده (عنوان مركزي على دومين السلسلة: 3، عنوان مركزي للشبكة: 2، بيتقال على فندق تاني: 1، عنوان إداري: 1)",
-    "checked_at": "2026-12-22",
-    "last_attempt_at": "2026-12-22",
+    "checked_at": "2026-12-23",
+    "last_attempt_at": "2026-12-23",
     "aliases": [
       "كمبينسكي",
       "كمبينسكي النيل",
@@ -315,8 +323,8 @@
     ],
     "status": "ok",
     "note": "اتفحصت 3 صفحة على الموقع",
-    "checked_at": "2026-12-22",
-    "last_attempt_at": "2026-12-22",
+    "checked_at": "2026-12-23",
+    "last_attempt_at": "2026-12-23",
     "aliases": [
       "بيراميدز فيو",
       "بيت الاهرامات"
