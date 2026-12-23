@@ -1,9 +1,16 @@
 name: تحديث بيانات الفنادق
 
 # بيشتغل كل يوم الساعة 3:17 صباحًا UTC، أو يدويًا من تبويب Actions.
+# فيه كذا محاولة في اليوم (كل 3 ساعات) لأن جدولة GitHub بتتأخر أو تتلغي وقت الزحمة،
+# فأول محاولة تنجح هي اللي بتعمل الشغل، والباقي بيلاقي النهاردة اتفحص فيتخطى.
 on:
   schedule:
     - cron: "17 3 * * *"
+    - cron: "17 6 * * *"
+    - cron: "17 9 * * *"
+    - cron: "17 12 * * *"
+    - cron: "17 15 * * *"
+    - cron: "17 18 * * *"
   workflow_dispatch:
     inputs:
       batch:
@@ -31,10 +38,23 @@ jobs:
       - name: تجهيز المتطلبات
         run: pip install --quiet requests
 
+      - name: هل النهاردة اتفحص خلاص؟
+        id: guard
+        run: |
+          echo "التشغيل جاي من: ${{ github.event_name }}"
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime, json
+          today = datetime.date.today().isoformat()
+          rows = json.load(open("data/hotels.json"))
+          done = any((r.get("last_attempt_at") or "") == today for r in rows)
+          print("done=" + ("true" if done else "false"))
+          PY
+
       - name: إضافة الفنادق اللي الموظفين طلبوها
         run: python scripts/refresh.py --from-queue --batch ${{ github.event.inputs.batch || 5 }}
 
       - name: إعادة فحص أقدم 5 صفوف
+        if: github.event_name == 'workflow_dispatch' || steps.guard.outputs.done != 'true'
         run: python scripts/refresh.py --refresh ${{ github.event.inputs.batch || 5 }}
 
       - name: حفظ التغييرات
