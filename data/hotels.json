@@ -28,8 +28,8 @@
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-23",
-    "last_attempt_at": "2026-12-23",
+    "checked_at": "2026-12-24",
+    "last_attempt_at": "2026-12-24",
     "aliases": [
       "فور سيزونز",
       "فور سيزون النيل",
@@ -68,12 +68,13 @@
       "بحث عام: \"Hilton Cairo Zamalek Residences\" site:facebook.com",
       "بحث عام: \"Hilton Cairo Zamalek Residences\" site:instagram.com",
       "https://www.hotelfortdesmoines.com/",
-      "https://en.wikipedia.org/wiki/Hilton_Hotels_%26_Resorts"
+      "https://en.wikipedia.org/wiki/Hilton_Hotels_%26_Resorts",
+      "https://www.hiltongrandvacations.com/en/sign-in"
     ],
     "status": "no_email",
-    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 1 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-23",
-    "last_attempt_at": "2026-12-23",
+    "note": "اتفحصت 3 صفحة على الموقع ومفيش إيميل منشور",
+    "checked_at": "2026-12-24",
+    "last_attempt_at": "2026-12-24",
     "aliases": [
       "هيلتون",
       "هيلتون الزمالك",
@@ -135,8 +136,8 @@
     ],
     "status": "ok",
     "note": "اتفحصت 3 صفحة على الموقع",
-    "checked_at": "2026-12-23",
-    "last_attempt_at": "2026-12-23",
+    "checked_at": "2026-12-24",
+    "last_attempt_at": "2026-12-24",
     "phone_alt": "18884246835",
     "phone_note": "رقم من الموقع — ممكن يكون خط الحجز المركزي مش الفندق",
     "aliases": [
@@ -239,12 +240,13 @@
       "https://de.wikipedia.org/wiki/Kempinski",
       "بحث عام: \"Kempinski Nile Hotel Garden City Cairo\" site:facebook.com",
       "بحث عام: \"Kempinski Nile Hotel Garden City Cairo\" site:instagram.com",
-      "https://kempinski.pinpointhq.com/"
+      "https://kempinski.pinpointhq.com/",
+      "https://www.fivestaralliance.com/luxury-hotel-brands/14330/kempinski-hotels"
     ],
     "status": "ok",
     "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 7 إيميل مش تابع للفندق ده (عنوان مركزي على دومين السلسلة: 3، عنوان مركزي للشبكة: 2، بيتقال على فندق تاني: 1، عنوان إداري: 1)",
-    "checked_at": "2026-12-23",
-    "last_attempt_at": "2026-12-23",
+    "checked_at": "2026-12-24",
+    "last_attempt_at": "2026-12-24",
     "aliases": [
       "كمبينسكي",
       "كمبينسكي النيل",
@@ -323,8 +325,8 @@
     ],
     "status": "ok",
     "note": "اتفحصت 3 صفحة على الموقع",
-    "checked_at": "2026-12-23",
-    "last_attempt_at": "2026-12-23",
+    "checked_at": "2026-12-24",
+    "last_attempt_at": "2026-12-24",
     "aliases": [
       "بيراميدز فيو",
       "بيت الاهرامات"
