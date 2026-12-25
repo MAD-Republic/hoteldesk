@@ -28,8 +28,8 @@
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-24",
-    "last_attempt_at": "2026-12-24",
+    "checked_at": "2026-12-25",
+    "last_attempt_at": "2026-12-25",
     "aliases": [
       "فور سيزونز",
       "فور سيزون النيل",
@@ -389,8 +389,8 @@
     ],
     "status": "ok",
     "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 2 إيميل مش تابع للفندق ده (عنوان مركزي للشبكة: 1، الصفحة مش صفحة الفندق: 1)",
-    "checked_at": "2026-12-23",
-    "last_attempt_at": "2026-12-23",
+    "checked_at": "2026-12-25",
+    "last_attempt_at": "2026-12-25",
     "aliases": [
       "سوفيتيل",
       "سوفيتل الجزيرة",
@@ -412,7 +412,7 @@
         "groupwebsite.globalcommunications@accor.com"
       ],
       "الصفحة مش صفحة الفندق": [
-        "sofitelchicago@sofitel.com"
+        "sofitel.losangeles@sofitel.com"
       ]
     }
   },
@@ -448,8 +448,8 @@
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-23",
-    "last_attempt_at": "2026-12-23",
+    "checked_at": "2026-12-25",
+    "last_attempt_at": "2026-12-25",
     "pages_checked": [
       "https://sofitel.accor.com/en/regions/africa.html",
       "https://sofitel.accor.com/en/meetings.html",
@@ -466,7 +466,7 @@
         "groupwebsite.globalcommunications@accor.com"
       ],
       "الصفحة مش صفحة الفندق": [
-        "sofitelchicago@sofitel.com"
+        "sofitel.losangeles@sofitel.com"
       ]
     },
     "contact_url": "https://help.accor.com/s/contact?language=en_US&topicId=0TO7Q000000D8mxWAC&webFormId=a0i3W000001w35jQAA"
@@ -563,12 +563,14 @@
       "https://www.eventbrite.com/d/wa--seattle/events/?msockid=177915a80e0265bc0eaf0d9f0f1d6461 (405)",
       "https://www.seattlemet.com/arts-and-culture/things-to-do-in-seattle-events/",
       "https://www.hotelcleveland.com/ (403)",
-      "https://www.hotels.com/?msockid=0b9fd5ac74b762432fbbcd9475fe639d (ERR)"
+      "https://www.hotels.com/?msockid=0b9fd5ac74b762432fbbcd9475fe639d (ERR)",
+      "https://www.walmart.com/store-finder",
+      "https://www.yelp.com/search?find_desc=walmart&find_loc=34604+Cottonwood+Dr+SE%2C+Snoqualmie%2C+WA+98065&msockid=18f6eedfc8ab69fc35bcf6e5c92168f4 (403)"
     ],
     "status": "ok",
     "note": "اتفحصت 8 صفحة على الموقع، واتجاهل 12 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 6، بيتقال على فندق تاني: 4، عنوان مركزي على دومين السلسلة: 1، عنوان إداري: 1)",
-    "checked_at": "2026-12-23",
-    "last_attempt_at": "2026-12-23",
+    "checked_at": "2026-12-25",
+    "last_attempt_at": "2026-12-25",
     "aliases": [
       "ستيجنبرجر",
       "ستيجنبرجر التحرير",
@@ -641,12 +643,14 @@
       "https://en.wikipedia.org/wiki/The",
       "https://dictionary.cambridge.org/dictionary/english/the",
       "بحث عام: \"The Nile Ritz-Carlton, Cairo\" site:facebook.com",
-      "بحث عام: \"The Nile Ritz-Carlton, Cairo\" site:instagram.com"
+      "بحث عام: \"The Nile Ritz-Carlton, Cairo\" site:instagram.com",
+      "https://www.microsoft.com/en-us/?msockid=190a488eb0406d8e237250b4b1866c3e",
+      "https://www.microsoft.com/en-us?msockid=190a488eb0406d8e237250b4b1866c3e"
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم)",
-    "checked_at": "2026-12-23",
-    "last_attempt_at": "2026-12-23",
+    "checked_at": "2026-12-25",
+    "last_attempt_at": "2026-12-25",
     "aliases": [
       "ريتز كارلتون",
       "ريتز",
