@@ -24,12 +24,16 @@
       "بحث عام: \"Four Seasons Hotel Cairo at Nile Plaza\" site:facebook.com",
       "بحث عام: \"Four Seasons Hotel Cairo at Nile Plaza\" site:instagram.com",
       "https://www.paywithfour.com/",
-      "https://en.wikipedia.org/wiki/4"
+      "https://en.wikipedia.org/wiki/4",
+      "https://r.jina.ai/https://www.fourseasons.com/caironp",
+      "https://r.jina.ai/https://www.fourseasons.com/contact",
+      "https://r.jina.ai/https://www.fourseasons.com/contact-us",
+      "https://www.paywithfour.com/how-it-works"
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-25",
-    "last_attempt_at": "2026-12-25",
+    "checked_at": "2026-12-26",
+    "last_attempt_at": "2026-12-26",
     "aliases": [
       "فور سيزونز",
       "فور سيزون النيل",
@@ -42,7 +46,13 @@
       "الصفحة مش صفحة الفندق": [
         "support@paywithfour.com"
       ]
-    }
+    },
+    "pages_checked": [
+      "https://www.fourseasons.com/caironp",
+      "https://www.fourseasons.com/contact",
+      "https://www.fourseasons.com/contact-us"
+    ],
+    "contact_url": "https://www.fourseasons.com/contact"
   },
   {
     "id": "hilton-cairo-zamalek-residences-zamalek",
@@ -73,8 +83,8 @@
     ],
     "status": "no_email",
     "note": "اتفحصت 3 صفحة على الموقع ومفيش إيميل منشور",
-    "checked_at": "2026-12-24",
-    "last_attempt_at": "2026-12-24",
+    "checked_at": "2026-12-26",
+    "last_attempt_at": "2026-12-26",
     "aliases": [
       "هيلتون",
       "هيلتون الزمالك",
@@ -132,12 +142,13 @@
       "بحث عام: \"InterContinental Cairo Semiramis, an IHG Hotel\" site:instagram.com",
       "https://www.intercontinental.com/hotels/gb/en/reservation?/ (403)",
       "https://www.ihgplc.com/en/our-brands/intercontinental",
-      "https://www.intercontinental.com/hotels/gb/en/los-angeles/laxhc/hoteldetail?fromRedirect=true&qSrt=sBR (403)"
+      "https://www.intercontinental.com/hotels/gb/en/los-angeles/laxhc/hoteldetail?fromRedirect=true&qSrt=sBR (403)",
+      "https://www.ihgplc.com/en"
     ],
     "status": "ok",
     "note": "اتفحصت 3 صفحة على الموقع",
-    "checked_at": "2026-12-24",
-    "last_attempt_at": "2026-12-24",
+    "checked_at": "2026-12-26",
+    "last_attempt_at": "2026-12-26",
     "phone_alt": "18884246835",
     "phone_note": "رقم من الموقع — ممكن يكون خط الحجز المركزي مش الفندق",
     "aliases": [
@@ -245,8 +256,8 @@
     ],
     "status": "ok",
     "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 7 إيميل مش تابع للفندق ده (عنوان مركزي على دومين السلسلة: 3، عنوان مركزي للشبكة: 2، بيتقال على فندق تاني: 1، عنوان إداري: 1)",
-    "checked_at": "2026-12-24",
-    "last_attempt_at": "2026-12-24",
+    "checked_at": "2026-12-26",
+    "last_attempt_at": "2026-12-26",
     "aliases": [
       "كمبينسكي",
       "كمبينسكي النيل",
@@ -325,8 +336,8 @@
     ],
     "status": "ok",
     "note": "اتفحصت 3 صفحة على الموقع",
-    "checked_at": "2026-12-24",
-    "last_attempt_at": "2026-12-24",
+    "checked_at": "2026-12-26",
+    "last_attempt_at": "2026-12-26",
     "aliases": [
       "بيراميدز فيو",
       "بيت الاهرامات"
