@@ -28,12 +28,13 @@
       "https://r.jina.ai/https://www.fourseasons.com/caironp",
       "https://r.jina.ai/https://www.fourseasons.com/contact",
       "https://r.jina.ai/https://www.fourseasons.com/contact-us",
-      "https://www.paywithfour.com/how-it-works"
+      "https://www.paywithfour.com/how-it-works",
+      "https://www.merriam-webster.com/simple/four (403)"
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-26",
-    "last_attempt_at": "2026-12-26",
+    "checked_at": "2026-12-27",
+    "last_attempt_at": "2026-12-27",
     "aliases": [
       "فور سيزونز",
       "فور سيزون النيل",
@@ -396,12 +397,13 @@
       "https://en.wikipedia.org/wiki/Sofitel",
       "بحث عام: \"Sofitel Cairo El Gezirah\" site:facebook.com",
       "بحث عام: \"Sofitel Cairo El Gezirah\" site:instagram.com",
-      "https://www.sofitel-chicago.com/"
+      "https://www.sofitel-chicago.com/",
+      "https://so-hotels.com/en/"
     ],
     "status": "ok",
-    "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 2 إيميل مش تابع للفندق ده (عنوان مركزي للشبكة: 1، الصفحة مش صفحة الفندق: 1)",
-    "checked_at": "2026-12-25",
-    "last_attempt_at": "2026-12-25",
+    "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 3 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 2، عنوان مركزي للشبكة: 1)",
+    "checked_at": "2026-12-27",
+    "last_attempt_at": "2026-12-27",
     "aliases": [
       "سوفيتيل",
       "سوفيتل الجزيرة",
@@ -423,7 +425,8 @@
         "groupwebsite.globalcommunications@accor.com"
       ],
       "الصفحة مش صفحة الفندق": [
-        "sofitel.losangeles@sofitel.com"
+        "h6835@so-hotels.com",
+        "so.uptown.savant@so-hotels.com"
       ]
     }
   },
@@ -455,12 +458,13 @@
       "https://en.wikipedia.org/wiki/Sofitel",
       "بحث عام: \"Sofitel Legend Old Cataract Aswan Hotel\" site:facebook.com",
       "بحث عام: \"Sofitel Legend Old Cataract Aswan Hotel\" site:instagram.com",
-      "https://www.sofitel-chicago.com/"
+      "https://www.sofitel-chicago.com/",
+      "https://so-hotels.com/en/"
     ],
     "status": "no_email",
-    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-25",
-    "last_attempt_at": "2026-12-25",
+    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 3 إيميل مش تابع للفندق ده",
+    "checked_at": "2026-12-27",
+    "last_attempt_at": "2026-12-27",
     "pages_checked": [
       "https://sofitel.accor.com/en/regions/africa.html",
       "https://sofitel.accor.com/en/meetings.html",
@@ -477,7 +481,8 @@
         "groupwebsite.globalcommunications@accor.com"
       ],
       "الصفحة مش صفحة الفندق": [
-        "sofitel.losangeles@sofitel.com"
+        "h6835@so-hotels.com",
+        "so.uptown.savant@so-hotels.com"
       ]
     },
     "contact_url": "https://help.accor.com/s/contact?language=en_US&topicId=0TO7Q000000D8mxWAC&webFormId=a0i3W000001w35jQAA"
@@ -576,12 +581,14 @@
       "https://www.hotelcleveland.com/ (403)",
       "https://www.hotels.com/?msockid=0b9fd5ac74b762432fbbcd9475fe639d (ERR)",
       "https://www.walmart.com/store-finder",
-      "https://www.yelp.com/search?find_desc=walmart&find_loc=34604+Cottonwood+Dr+SE%2C+Snoqualmie%2C+WA+98065&msockid=18f6eedfc8ab69fc35bcf6e5c92168f4 (403)"
+      "https://www.yelp.com/search?find_desc=walmart&find_loc=34604+Cottonwood+Dr+SE%2C+Snoqualmie%2C+WA+98065&msockid=18f6eedfc8ab69fc35bcf6e5c92168f4 (403)",
+      "https://www.reddit.com/r/RocketLeague/comments/9d68zu/how_to_farm_xp_the_most_efficient_way_dont_score/ (403)",
+      "https://www.reddit.com/r/RocketLeague/comments/1bbv1h0/how_long_does_it_take_to_get_all_tiers_past_lvl/ (403)"
     ],
     "status": "ok",
     "note": "اتفحصت 8 صفحة على الموقع، واتجاهل 12 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 6، بيتقال على فندق تاني: 4، عنوان مركزي على دومين السلسلة: 1، عنوان إداري: 1)",
-    "checked_at": "2026-12-25",
-    "last_attempt_at": "2026-12-25",
+    "checked_at": "2026-12-27",
+    "last_attempt_at": "2026-12-27",
     "aliases": [
       "ستيجنبرجر",
       "ستيجنبرجر التحرير",
@@ -660,8 +667,8 @@
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم)",
-    "checked_at": "2026-12-25",
-    "last_attempt_at": "2026-12-25",
+    "checked_at": "2026-12-27",
+    "last_attempt_at": "2026-12-27",
     "aliases": [
       "ريتز كارلتون",
       "ريتز",
