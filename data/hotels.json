@@ -83,12 +83,13 @@
       "https://www.hiltongrandvacations.com/en/sign-in",
       "https://www.hilton.com/en/hotels/caizrhi-hilton-cairo-zamalek-residences (blocked)",
       "https://www.hilton.com/contact (blocked)",
-      "https://www.hilton.com/contact-us (blocked)"
+      "https://www.hilton.com/contact-us (blocked)",
+      "https://www.hiltongrandvacations.com/en"
     ],
-    "status": "stale",
-    "note": "الموقع رفض الوصول ومفيش إيميل منشور نقدر نقراه",
-    "checked_at": "2026-12-26",
-    "last_attempt_at": "2026-12-28",
+    "status": "no_email",
+    "note": "اتفحصت 3 صفحة على الموقع ومفيش إيميل منشور",
+    "checked_at": "2026-12-29",
+    "last_attempt_at": "2026-12-29",
     "aliases": [
       "هيلتون",
       "هيلتون الزمالك",
@@ -99,7 +100,7 @@
       "https://www.hilton.com/contact",
       "https://www.hilton.com/contact-us"
     ],
-    "contact_url": "https://www.hilton.com/en/support/",
+    "contact_url": "https://www.hilton.com/contact",
     "dropped_emails": {
       "الصفحة مش صفحة الفندق": [
         "hfdmsales@firsthospitality.com"
@@ -150,12 +151,14 @@
       "https://www.ihgplc.com/en",
       "https://www.ihg.com/intercontinental/hotels/gb/en/cairo/croha/hoteldetail (blocked)",
       "https://www.ihg.com/contact (blocked)",
-      "https://www.ihg.com/contact-us (blocked)"
+      "https://www.ihg.com/contact-us (blocked)",
+      "https://blog.youtube/topic-hub/youtube-tv/",
+      "https://blog.youtube/news-and-events/introducing-youtube-tv-plans-launching-early-2026/"
     ],
-    "status": "stale",
-    "note": "الموقع رفض الوصول ومفيش إيميل منشور نقدر نقراه",
-    "checked_at": "2026-12-26",
-    "last_attempt_at": "2026-12-28",
+    "status": "ok",
+    "note": "اتفحصت 3 صفحة على الموقع",
+    "checked_at": "2026-12-29",
+    "last_attempt_at": "2026-12-29",
     "phone_alt": "18884246835",
     "phone_note": "رقم من الموقع — ممكن يكون خط الحجز المركزي مش الفندق",
     "aliases": [
@@ -407,9 +410,9 @@
       "https://so-hotels.com/en/"
     ],
     "status": "ok",
-    "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 3 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 2، عنوان مركزي للشبكة: 1)",
-    "checked_at": "2026-12-27",
-    "last_attempt_at": "2026-12-27",
+    "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 2 إيميل مش تابع للفندق ده (عنوان مركزي للشبكة: 1، الصفحة مش صفحة الفندق: 1)",
+    "checked_at": "2026-12-29",
+    "last_attempt_at": "2026-12-29",
     "aliases": [
       "سوفيتيل",
       "سوفيتل الجزيرة",
@@ -431,8 +434,7 @@
         "groupwebsite.globalcommunications@accor.com"
       ],
       "الصفحة مش صفحة الفندق": [
-        "h6835@so-hotels.com",
-        "so.uptown.savant@so-hotels.com"
+        "sofitelchicago@sofitel.com"
       ]
     }
   },
@@ -468,9 +470,9 @@
       "https://so-hotels.com/en/"
     ],
     "status": "no_email",
-    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 3 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-27",
-    "last_attempt_at": "2026-12-27",
+    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
+    "checked_at": "2026-12-29",
+    "last_attempt_at": "2026-12-29",
     "pages_checked": [
       "https://sofitel.accor.com/en/regions/africa.html",
       "https://sofitel.accor.com/en/meetings.html",
@@ -487,8 +489,7 @@
         "groupwebsite.globalcommunications@accor.com"
       ],
       "الصفحة مش صفحة الفندق": [
-        "h6835@so-hotels.com",
-        "so.uptown.savant@so-hotels.com"
+        "sofitelchicago@sofitel.com"
       ]
     },
     "contact_url": "https://help.accor.com/s/contact?language=en_US&topicId=0TO7Q000000D8mxWAC&webFormId=a0i3W000001w35jQAA"
@@ -589,12 +590,14 @@
       "https://www.walmart.com/store-finder",
       "https://www.yelp.com/search?find_desc=walmart&find_loc=34604+Cottonwood+Dr+SE%2C+Snoqualmie%2C+WA+98065&msockid=18f6eedfc8ab69fc35bcf6e5c92168f4 (403)",
       "https://www.reddit.com/r/RocketLeague/comments/9d68zu/how_to_farm_xp_the_most_efficient_way_dont_score/ (403)",
-      "https://www.reddit.com/r/RocketLeague/comments/1bbv1h0/how_long_does_it_take_to_get_all_tiers_past_lvl/ (403)"
+      "https://www.reddit.com/r/RocketLeague/comments/1bbv1h0/how_long_does_it_take_to_get_all_tiers_past_lvl/ (403)",
+      "https://hrewards.com/en/steigenberger-hotels-resorts",
+      "https://hrewards.com/de/steigenberger-hotels-resorts"
     ],
     "status": "ok",
-    "note": "اتفحصت 8 صفحة على الموقع، واتجاهل 12 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 6، بيتقال على فندق تاني: 4، عنوان مركزي على دومين السلسلة: 1، عنوان إداري: 1)",
-    "checked_at": "2026-12-27",
-    "last_attempt_at": "2026-12-27",
+    "note": "اتفحصت 8 صفحة على الموقع، واتجاهل 25 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 19، بيتقال على فندق تاني: 4، عنوان مركزي على دومين السلسلة: 1، عنوان إداري: 1)",
+    "checked_at": "2026-12-29",
+    "last_attempt_at": "2026-12-29",
     "aliases": [
       "ستيجنبرجر",
       "ستيجنبرجر التحرير",
