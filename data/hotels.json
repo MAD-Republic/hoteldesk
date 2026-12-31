@@ -33,8 +33,8 @@
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-30",
-    "last_attempt_at": "2026-12-30",
+    "checked_at": "2026-12-31",
+    "last_attempt_at": "2026-12-31",
     "aliases": [
       "فور سيزونز",
       "فور سيزون النيل",
@@ -153,12 +153,13 @@
       "https://www.ihg.com/contact (blocked)",
       "https://www.ihg.com/contact-us (blocked)",
       "https://blog.youtube/topic-hub/youtube-tv/",
-      "https://blog.youtube/news-and-events/introducing-youtube-tv-plans-launching-early-2026/"
+      "https://blog.youtube/news-and-events/introducing-youtube-tv-plans-launching-early-2026/",
+      "https://www.intercontinental.net/"
     ],
     "status": "ok",
-    "note": "اتفحصت 3 صفحة على الموقع",
-    "checked_at": "2026-12-29",
-    "last_attempt_at": "2026-12-29",
+    "note": "اتفحصت 3 صفحة على الموقع، واتجاهل 1 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 1)",
+    "checked_at": "2026-12-31",
+    "last_attempt_at": "2026-12-31",
     "phone_alt": "18884246835",
     "phone_note": "رقم من الموقع — ممكن يكون خط الحجز المركزي مش الفندق",
     "aliases": [
@@ -171,7 +172,12 @@
       "https://www.ihg.com/contact",
       "https://www.ihg.com/contact-us"
     ],
-    "contact_url": "https://www.ihg.com/contact"
+    "contact_url": "https://www.ihg.com/contact",
+    "dropped_emails": {
+      "الصفحة مش صفحة الفندق": [
+        "icboston@ihg.com"
+      ]
+    }
   },
   {
     "id": "kempinski-nile-hotel-garden-city-cairo-cairo",
@@ -413,8 +419,8 @@
     ],
     "status": "ok",
     "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 2 إيميل مش تابع للفندق ده (عنوان مركزي للشبكة: 1، الصفحة مش صفحة الفندق: 1)",
-    "checked_at": "2026-12-29",
-    "last_attempt_at": "2026-12-29",
+    "checked_at": "2026-12-31",
+    "last_attempt_at": "2026-12-31",
     "aliases": [
       "سوفيتيل",
       "سوفيتل الجزيرة",
@@ -473,8 +479,8 @@
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-29",
-    "last_attempt_at": "2026-12-29",
+    "checked_at": "2026-12-31",
+    "last_attempt_at": "2026-12-31",
     "pages_checked": [
       "https://sofitel.accor.com/en/regions/africa.html",
       "https://sofitel.accor.com/en/meetings.html",
@@ -594,12 +600,14 @@
       "https://www.reddit.com/r/RocketLeague/comments/9d68zu/how_to_farm_xp_the_most_efficient_way_dont_score/ (403)",
       "https://www.reddit.com/r/RocketLeague/comments/1bbv1h0/how_long_does_it_take_to_get_all_tiers_past_lvl/ (403)",
       "https://hrewards.com/en/steigenberger-hotels-resorts",
-      "https://hrewards.com/de/steigenberger-hotels-resorts"
+      "https://hrewards.com/de/steigenberger-hotels-resorts",
+      "https://www.pinterest.com/login/",
+      "https://www.finehomebuilding.com/forum/login"
     ],
     "status": "ok",
-    "note": "اتفحصت 8 صفحة على الموقع، واتجاهل 25 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 19، بيتقال على فندق تاني: 4، عنوان مركزي على دومين السلسلة: 1، عنوان إداري: 1)",
-    "checked_at": "2026-12-29",
-    "last_attempt_at": "2026-12-29",
+    "note": "اتفحصت 8 صفحة على الموقع، واتجاهل 13 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 7، بيتقال على فندق تاني: 4، عنوان مركزي على دومين السلسلة: 1، عنوان إداري: 1)",
+    "checked_at": "2026-12-31",
+    "last_attempt_at": "2026-12-31",
     "aliases": [
       "ستيجنبرجر",
       "ستيجنبرجر التحرير",
