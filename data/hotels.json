@@ -33,8 +33,8 @@
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-31",
-    "last_attempt_at": "2026-12-31",
+    "checked_at": "2027-01-01",
+    "last_attempt_at": "2027-01-01",
     "aliases": [
       "فور سيزونز",
       "فور سيزون النيل",
@@ -87,9 +87,9 @@
       "https://www.hiltongrandvacations.com/en"
     ],
     "status": "no_email",
-    "note": "اتفحصت 3 صفحة على الموقع ومفيش إيميل منشور",
-    "checked_at": "2026-12-30",
-    "last_attempt_at": "2026-12-30",
+    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 1 إيميل مش تابع للفندق ده",
+    "checked_at": "2027-01-01",
+    "last_attempt_at": "2027-01-01",
     "aliases": [
       "هيلتون",
       "هيلتون الزمالك",
@@ -269,12 +269,14 @@
       "بحث عام: \"Kempinski Nile Hotel Garden City Cairo\" site:instagram.com",
       "https://kempinski.pinpointhq.com/",
       "https://www.fivestaralliance.com/luxury-hotel-brands/14330/kempinski-hotels",
-      "https://kempinskidesigndistrict.com/"
+      "https://kempinskidesigndistrict.com/",
+      "https://en.wikipedia.org/wiki/Tell_Me_a_Story_(TV_series)",
+      "https://www.imdb.com/title/tt7695916 (403)"
     ],
     "status": "ok",
     "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 7 إيميل مش تابع للفندق ده (عنوان مركزي على دومين السلسلة: 3، عنوان مركزي للشبكة: 2، بيتقال على فندق تاني: 1، عنوان إداري: 1)",
-    "checked_at": "2026-12-30",
-    "last_attempt_at": "2026-12-30",
+    "checked_at": "2027-01-01",
+    "last_attempt_at": "2027-01-01",
     "aliases": [
       "كمبينسكي",
       "كمبينسكي النيل",
@@ -354,8 +356,8 @@
     ],
     "status": "ok",
     "note": "اتفحصت 3 صفحة على الموقع",
-    "checked_at": "2026-12-30",
-    "last_attempt_at": "2026-12-30",
+    "checked_at": "2027-01-01",
+    "last_attempt_at": "2027-01-01",
     "aliases": [
       "بيراميدز فيو",
       "بيت الاهرامات"
@@ -687,8 +689,8 @@
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم)",
-    "checked_at": "2026-12-30",
-    "last_attempt_at": "2026-12-30",
+    "checked_at": "2027-01-01",
+    "last_attempt_at": "2027-01-01",
     "aliases": [
       "ريتز كارلتون",
       "ريتز",
