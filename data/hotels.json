@@ -33,8 +33,8 @@
     ],
     "status": "no_email",
     "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
-    "checked_at": "2027-01-01",
-    "last_attempt_at": "2027-01-01",
+    "checked_at": "2027-01-02",
+    "last_attempt_at": "2027-01-02",
     "aliases": [
       "فور سيزونز",
       "فور سيزون النيل",
@@ -157,9 +157,9 @@
       "https://www.intercontinental.net/"
     ],
     "status": "ok",
-    "note": "اتفحصت 3 صفحة على الموقع، واتجاهل 1 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 1)",
-    "checked_at": "2026-12-31",
-    "last_attempt_at": "2026-12-31",
+    "note": "اتفحصت 3 صفحة على الموقع",
+    "checked_at": "2027-01-02",
+    "last_attempt_at": "2027-01-02",
     "phone_alt": "18884246835",
     "phone_note": "رقم من الموقع — ممكن يكون خط الحجز المركزي مش الفندق",
     "aliases": [
@@ -417,12 +417,14 @@
       "بحث عام: \"Sofitel Cairo El Gezirah\" site:facebook.com",
       "بحث عام: \"Sofitel Cairo El Gezirah\" site:instagram.com",
       "https://www.sofitel-chicago.com/",
-      "https://so-hotels.com/en/"
+      "https://so-hotels.com/en/",
+      "https://open.spotify.com/",
+      "https://community.spotify.com/forum/en/discussion/5956132/introducing-the-spotify-miniplayer-to-spotify-desktop"
     ],
     "status": "ok",
-    "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 2 إيميل مش تابع للفندق ده (عنوان مركزي للشبكة: 1، الصفحة مش صفحة الفندق: 1)",
-    "checked_at": "2026-12-31",
-    "last_attempt_at": "2026-12-31",
+    "note": "اتفحصت 9 صفحة على الموقع، واتجاهل 1 إيميل مش تابع للفندق ده (عنوان مركزي للشبكة: 1)",
+    "checked_at": "2027-01-02",
+    "last_attempt_at": "2027-01-02",
     "aliases": [
       "سوفيتيل",
       "سوفيتل الجزيرة",
@@ -442,9 +444,6 @@
     "dropped_emails": {
       "عنوان مركزي للشبكة": [
         "groupwebsite.globalcommunications@accor.com"
-      ],
-      "الصفحة مش صفحة الفندق": [
-        "sofitelchicago@sofitel.com"
       ]
     }
   },
@@ -477,12 +476,14 @@
       "بحث عام: \"Sofitel Legend Old Cataract Aswan Hotel\" site:facebook.com",
       "بحث عام: \"Sofitel Legend Old Cataract Aswan Hotel\" site:instagram.com",
       "https://www.sofitel-chicago.com/",
-      "https://so-hotels.com/en/"
+      "https://so-hotels.com/en/",
+      "https://www.microsoft.com/en-us/?msockid=278c1c13f79564dc2f570451f6246542",
+      "https://www.microsoft.com/en-us?msockid=278c1c13f79564dc2f570451f6246542"
     ],
     "status": "no_email",
-    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 2 إيميل مش تابع للفندق ده",
-    "checked_at": "2026-12-31",
-    "last_attempt_at": "2026-12-31",
+    "note": "الموقع اتفتح ومفيش إيميل منشور على الصفحات اللي اتفحصت (غالبًا بيستخدم فورم) — واتجاهل 1 إيميل مش تابع للفندق ده",
+    "checked_at": "2027-01-02",
+    "last_attempt_at": "2027-01-02",
     "pages_checked": [
       "https://sofitel.accor.com/en/regions/africa.html",
       "https://sofitel.accor.com/en/meetings.html",
@@ -497,9 +498,6 @@
     "dropped_emails": {
       "عنوان مركزي للشبكة": [
         "groupwebsite.globalcommunications@accor.com"
-      ],
-      "الصفحة مش صفحة الفندق": [
-        "sofitelchicago@sofitel.com"
       ]
     },
     "contact_url": "https://help.accor.com/s/contact?language=en_US&topicId=0TO7Q000000D8mxWAC&webFormId=a0i3W000001w35jQAA"
@@ -604,12 +602,14 @@
       "https://hrewards.com/en/steigenberger-hotels-resorts",
       "https://hrewards.com/de/steigenberger-hotels-resorts",
       "https://www.pinterest.com/login/",
-      "https://www.finehomebuilding.com/forum/login"
+      "https://www.finehomebuilding.com/forum/login",
+      "https://forum.zdoom.org/viewtopic.php?t=59889 (ERR)",
+      "https://forum.zdoom.org/viewtopic.php?t=37960 (ERR)"
     ],
     "status": "ok",
-    "note": "اتفحصت 8 صفحة على الموقع، واتجاهل 13 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 7، بيتقال على فندق تاني: 4، عنوان مركزي على دومين السلسلة: 1، عنوان إداري: 1)",
-    "checked_at": "2026-12-31",
-    "last_attempt_at": "2026-12-31",
+    "note": "اتفحصت 8 صفحة على الموقع، واتجاهل 12 إيميل مش تابع للفندق ده (الصفحة مش صفحة الفندق: 6، بيتقال على فندق تاني: 4، عنوان مركزي على دومين السلسلة: 1، عنوان إداري: 1)",
+    "checked_at": "2027-01-02",
+    "last_attempt_at": "2027-01-02",
     "aliases": [
       "ستيجنبرجر",
       "ستيجنبرجر التحرير",
